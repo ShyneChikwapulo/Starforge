@@ -345,6 +345,7 @@ All keys except `username` are optional.
 | `presets`         | none                                              | Several presets in one run, such as `["galaxy", "tree"]`; takes the place of `preset` (see [Several presets](#several-presets))     |
 | `skin`            | `"cyberpunk"`                                     | The look of every card: `"cyberpunk"`, `"default"` or `"sunset"` (see [Skins](#skins))                                              |
 | `skinAccent`      | none                                              | The accent colour of the `"default"` skin, as `"#rrggbb"` or `"#rgb"`; the other skins keep their own colours (see [Skins](#skins)) |
+| `motion`          | `"full"`                                          | How much the cards move: `"full"`, `"calm"` or `"still"` (see [Motion](#motion))                                                    |
 | `infoCards`       | none                                              | Info cards to draw, such as `["languages", "heatmap"]`; each is written as `<id>-card.svg` (see [Info cards](#info-cards))          |
 | `saveMetrics`     | `true`                                            | Also write a `metrics.json` snapshot                                                                                                |
 
@@ -475,6 +476,27 @@ A few things worth knowing:
   `"both"` (it uses the dark set) but not `"light"`.
 - As with the other cards, the text is vector outlines and the motion is plain CSS; a viewer that
   prefers reduced motion sees the chrome still.
+
+## Motion
+
+Every animated card is plain CSS inside an SVG image, and a browser repaints an animated image as a
+whole, again and again, while anything in it moves. A README page is several images, each on its own
+clock, so a page full of lively pieces adds up. `motion` trades movement for cost:
+
+| `motion`  | What moves                                                                                                                                                                                  |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `"full"`  | Everything, smoothly. The default.                                                                                                                                                          |
+| `"calm"`  | The hero, the profile card and the preset cards keep moving, in steps: with a hero character the pulse and the rings tick on the character's own frame beat. The rest of the page is still. |
+| `"still"` | Nothing moves, except a preset's own animated picture, which is the content.                                                                                                                |
+
+`prefers-reduced-motion` is honoured in every mode.
+
+Measured on a page of seven pieces (a hero, a divider, four info cards and a footer), in Chrome on a
+Mac with a GPU, Chrome's own task manager showed about 20 to 25 percent of a core for `"full"`, 3 to 4
+percent for `"calm"` and close to nothing for `"still"`. Without GPU rasterisation the gap is far
+wider: in a software-rendered test the same kind of page asked for more than a core with `"full"` and
+about a third of one with `"calm"`. These are single measurements, not a benchmark; check your own
+page in your browser's task manager.
 
 ## Info cards
 
