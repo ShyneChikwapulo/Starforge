@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { PRESET_IDS } from '@starforge/presets';
-import { INFO_CARD_IDS, SKIN_NAMES, accentProblem } from '@starforge/exporters';
+import { INFO_CARD_IDS, MOTION_MODES, SKIN_NAMES, accentProblem } from '@starforge/exporters';
 import { z } from 'zod';
 
 export const ConfigSchema = z
@@ -60,6 +60,12 @@ export const ConfigSchema = z
      * steps. The cyberpunk skin keeps its own colours, so this needs `skin: "default"`.
      */
     skinAccent: z.string().optional(),
+    /**
+     * How much the cards move. "full" is the original smooth motion. "calm" keeps the hero, the
+     * profile card and the presets moving in a few coarse steps a second and stills everything
+     * else, which costs far less CPU on a page of many pieces. "still" stops all motion.
+     */
+    motion: z.enum(MOTION_MODES).default('full'),
     /**
      * Info cards to draw: plain cards of numbers, bars and grids, such as "languages" and
      * "heatmap". Each is written as <id>-card.svg.
