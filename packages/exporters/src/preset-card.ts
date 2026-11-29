@@ -3,6 +3,7 @@ import { GlyphSet, drawText, escapeXml, measureCardText, type DrawTextStyle } fr
 import { formatNumber, plural } from './hud';
 import { chipStyle, edgeAttrs, resolveSkin, trackAttrs, type Skin, type SkinName } from './skin';
 import { chromeLayer, type Cap } from './chrome';
+import type { MotionMode } from './motion';
 
 /**
  * A preset's animation inside the neon HUD: a title bar with your headline numbers, a window with
@@ -50,6 +51,12 @@ export interface PresetCardOptions {
   stack?: Cap;
   /** The look of the card. Default: cyberpunk. */
   skin?: SkinName | Skin;
+  /**
+   * How much the card moves: "full" (the default), "calm" (the same motion in a few coarse steps a
+   * second, on one shared beat) or "still" (none). An animated image is repainted as a whole while
+   * anything in it moves, so lively pieces are costly; see the README.
+   */
+  motion?: MotionMode;
 }
 
 type Style = Omit<DrawTextStyle, 'fill'> & { fill?: string };
@@ -120,6 +127,19 @@ interface Box {
   y: number;
   w: number;
   h: number;
+}
+
+/** The card's pulses: "calm" steps them, "still" has none. The preset's own picture always plays. */
+function presetStyle(motion: MotionMode): string {
+  if (motion === 'still') return '';
+  const calm = motion === 'calm';
+  return `<style>
+.pulse{animation:pulse ${calm ? '2.5s steps(2)' : '2.6s ease-in-out'} infinite}
+.live{animation:live ${calm ? '1.6s steps(2)' : '1.6s ease-in-out'} infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+@keyframes live{0%,100%{opacity:1}50%{opacity:.2}}
+@media (prefers-reduced-motion:reduce){.pulse,.live{animation:none}}
+</style>`;
 }
 
 export function renderPresetCardSvg(metrics: Metrics, options: PresetCardOptions): string {
@@ -375,7 +395,7 @@ export function renderPresetCardSvg(metrics: Metrics, options: PresetCardOptions
   const height = Math.ceil((contentBottom + 40) / GRID) * GRID;
   const frame = panel(12, 12, VIEW_WIDTH - 24, height - 24, { tl: 44, br: 44 });
   const backdrop = options.stack
-    ? chromeLayer(VIEW_WIDTH, height, options.stack, skin)
+    ? chromeLayer(VIEW_WIDTH, height, options.stack, skin, options.motion)
     : [
         `<rect width="${VIEW_WIDTH}" height="${height}" fill="${BG}"/>`,
         ...(glow ? [`<rect width="${VIEW_WIDTH}" height="${height}" fill="url(#glowTR)"/>`] : []),
@@ -400,13 +420,7 @@ ${ornaments ? `<pattern id="scan" width="6" height="4" patternUnits="userSpaceOn
 <clipPath id="win"><path d="${panel(win.x, win.y, win.w, win.h, { tl: 22, br: 22 })}"/></clipPath>
 ${glyphs.definitions()}
 </defs>
-<style>
-.pulse{animation:pulse 2.6s ease-in-out infinite}
-.live{animation:live 1.6s ease-in-out infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
-@keyframes live{0%,100%{opacity:1}50%{opacity:.2}}
-@media (prefers-reduced-motion:reduce){.pulse,.live{animation:none}}
-</style>
+${presetStyle(options.motion ?? 'full')}
 ${backdrop}
 ${parts.join('\n')}
 </svg>

@@ -1,6 +1,7 @@
 import type { Metrics } from '@starforge/github-data';
 import { GlyphSet, drawText, escapeXml, measureCardText } from './card-text';
 import { chromeLayer, type Cap } from './chrome';
+import type { MotionMode } from './motion';
 import { heatmapCard } from './info-heatmap';
 import {
   CONTENT,
@@ -50,6 +51,25 @@ export interface InfoCardOptions {
   stack?: Cap;
   /** The look of the card. Default: cyberpunk. */
   skin?: SkinName | Skin;
+  /**
+   * How much the card moves: "full" (the default), "calm" (the same motion in a few coarse steps a
+   * second, on one shared beat) or "still" (none). An animated image is repainted as a whole while
+   * anything in it moves, so lively pieces are costly; see the README.
+   */
+  motion?: MotionMode;
+}
+
+/**
+ * The title bar's slow pulse. Only "full" runs it: a page holds several info cards, and each would
+ * repaint on its own clock for the sake of a barely visible blink.
+ */
+function infoStyle(motion: MotionMode = 'full'): string {
+  if (motion !== 'full') return '';
+  return `<style>
+.pulse{animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none}}
+</style>`;
 }
 
 export function renderInfoCardSvg(metrics: Metrics, options: InfoCardOptions): string {
@@ -168,7 +188,7 @@ export function renderInfoCardSvg(metrics: Metrics, options: InfoCardOptions): s
 
   const frame = panel(12, 12, VIEW_WIDTH - 24, height - 24, { tl: 44, br: 44 });
   const backdrop = options.stack
-    ? chromeLayer(VIEW_WIDTH, height, options.stack, skin)
+    ? chromeLayer(VIEW_WIDTH, height, options.stack, skin, options.motion)
     : [
         `<rect width="${VIEW_WIDTH}" height="${height}" fill="${BG}"/>`,
         ...(glow
@@ -194,11 +214,7 @@ ${glow ? `<radialGradient id="glowTR" cx="88%" cy="10%" r="60%"><stop offset="0"
 ${glow ? `<radialGradient id="glowBL" cx="6%" cy="96%" r="50%"><stop offset="0" stop-color="${ACCENT}" stop-opacity="0.12"/><stop offset="1" stop-color="${ACCENT}" stop-opacity="0"/></radialGradient>` : ''}
 ${glyphs.definitions()}
 </defs>
-<style>
-.pulse{animation:pulse 2.6s ease-in-out infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
-@media (prefers-reduced-motion:reduce){.pulse{animation:none}}
-</style>
+${infoStyle(options.motion)}
 ${backdrop}
 ${parts.join('\n')}
 </svg>

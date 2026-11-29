@@ -1,6 +1,7 @@
 import type { Metrics } from '@starforge/github-data';
 import { GlyphSet, drawText, escapeXml, measureCardText } from './card-text';
 import { chromeLayer } from './chrome';
+import type { MotionMode } from './motion';
 import { chipStyle, edgeAttrs, resolveSkin, type Skin, type SkinName } from './skin';
 
 /**
@@ -36,6 +37,8 @@ export interface SectionOptions {
   subtitle?: string;
   /** The look of the piece. Default: cyberpunk. */
   skin?: SkinName | Skin;
+  /** How much the rails move: only "full" (the default) pulses them. */
+  motion?: MotionMode;
 }
 
 /** A divider: chevrons, a title in neon capitals and a rule running to the right edge. */
@@ -52,7 +55,7 @@ export function renderSectionSvg(title: string, options: SectionOptions = {}): s
   const textX = PAD + (ornaments ? 56 : 16);
   const ruleStart = textX + Math.ceil(measureCardText(name, size, spacing)) + 28;
   const parts = [
-    chromeLayer(VIEW_WIDTH, height, 'none', skin),
+    chromeLayer(VIEW_WIDTH, height, 'none', skin, options.motion),
     ...(ornaments
       ? [
           `<polygon points="${PAD + 8},42 ${PAD + 24},60 ${PAD + 8},78 ${PAD + 8},68 ${PAD + 14},60 ${PAD + 8},52" fill="${YELLOW}"/>`,
@@ -96,6 +99,8 @@ export interface FooterOptions {
   width?: number;
   /** The look of the piece. Default: cyberpunk. */
   skin?: SkinName | Skin;
+  /** How much the rails move: only "full" (the default) pulses them. */
+  motion?: MotionMode;
 }
 
 /** The last piece of a stack: a credit strip, the sync date, and the bottom cap. */
@@ -115,7 +120,7 @@ export function renderFooterSvg(metrics: Metrics, options: FooterOptions = {}): 
     return `<rect x="${x}" y="128" width="10" height="10" fill="${YELLOW}" fill-opacity="${(0.2 + (0.8 * (i + 1)) / 12).toFixed(2)}"/>`;
   }).join('');
   const parts = [
-    chromeLayer(VIEW_WIDTH, height, 'bottom', skin),
+    chromeLayer(VIEW_WIDTH, height, 'bottom', skin, options.motion),
     `<path d="${panel(PAD, 40, CONTENT, 64, { tl: 18, br: 18 })}" fill="${PANEL}" fill-opacity="0.85" ${edgeAttrs(skin, 0.4)} stroke-width="1.4"/>`,
     `<path d="${panel(PAD + 20, 56, chipWidth, 32, { tl: 9, br: 9 })}" fill="${chipTheme.fill}"${chipTheme.stroke ? ` stroke="${chipTheme.stroke}"` : ''}/>`,
     drawText(glyphs, PAD + 20 + chipWidth / 2, 78, brand, {

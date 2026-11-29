@@ -181,6 +181,7 @@ async function generatePreset(
       renderPresetCardSvg(metrics, {
         stack: config.page ? 'none' : undefined,
         skin: skinOf(config),
+        motion: config.motion,
         preset,
         media: { href: `data:${type};base64,${animation.toString('base64')}`, width, height },
       }),
@@ -222,7 +223,10 @@ export async function generate(options: GenerateOptions): Promise<GenerateResult
   let cardPath: string | undefined;
   if (config.card) {
     cardPath = join(directory, 'card.svg');
-    await writeFile(cardPath, renderCardSvg(metrics, { skin: skinOf(config) }));
+    await writeFile(
+      cardPath,
+      renderCardSvg(metrics, { skin: skinOf(config), motion: config.motion }),
+    );
   }
 
   let heroPath: string | undefined;
@@ -237,6 +241,7 @@ export async function generate(options: GenerateOptions): Promise<GenerateResult
         character,
         stack: config.page ? 'top' : undefined,
         skin: skinOf(config),
+        motion: config.motion,
       }),
     );
   }
@@ -249,6 +254,7 @@ export async function generate(options: GenerateOptions): Promise<GenerateResult
       renderInfoCardSvg(metrics, {
         card: id,
         skin: skinOf(config),
+        motion: config.motion,
         stack: config.page ? 'none' : undefined,
       }),
     );
@@ -259,10 +265,16 @@ export async function generate(options: GenerateOptions): Promise<GenerateResult
   let dividerPath: string | undefined;
   if (config.page) {
     footerPath = join(directory, 'footer.svg');
-    await writeFile(footerPath, renderFooterSvg(metrics, { skin: skinOf(config) }));
+    await writeFile(
+      footerPath,
+      renderFooterSvg(metrics, { skin: skinOf(config), motion: config.motion }),
+    );
     if (config.divider) {
       dividerPath = join(directory, 'divider.svg');
-      await writeFile(dividerPath, renderSectionSvg(config.divider, { skin: skinOf(config) }));
+      await writeFile(
+        dividerPath,
+        renderSectionSvg(config.divider, { skin: skinOf(config), motion: config.motion }),
+      );
     }
   }
 

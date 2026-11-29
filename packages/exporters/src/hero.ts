@@ -4,6 +4,7 @@ import { fit, formatNumber, plural } from './hud';
 import { chipStyle, edgeAttrs, resolveSkin, trackAttrs, type Skin, type SkinName } from './skin';
 import { chromeLayer, type Cap } from './chrome';
 import { DISPLAY_FONT } from './display-font-data';
+import type { MotionMode } from './motion';
 
 /**
  * The hero card: a 4:3 neon HUD that serves as a profile README's banner and profile card at
@@ -52,6 +53,12 @@ export interface HeroOptions {
   stack?: Cap;
   /** The look of the card. Default: cyberpunk. */
   skin?: SkinName | Skin;
+  /**
+   * How much the card moves: "full" (the default), "calm" (the same motion in a few coarse steps a
+   * second, on one shared beat) or "still" (none). An animated image is repainted as a whole while
+   * anything in it moves, so lively pieces are costly; see the README.
+   */
+  motion?: MotionMode;
 }
 
 type Style = Omit<DrawTextStyle, 'fill'> & { fill?: string };
@@ -154,6 +161,40 @@ function characterCss(character: HeroCharacter): string {
   return `.char{animation:char ${(order.length / fps).toFixed(3)}s step-end infinite}@keyframes char{${keyframes}}`;
 }
 
+/**
+ * The hero's animation. "full" is the original: smooth pulses and rings. "calm" is the same motion
+ * in steps that all land on one beat, so the card repaints a few times a second instead of sixty:
+ * with a character that beat is the character's own frame time (the card repaints that often
+ * anyway, so the pulse and the rings change for free); without one it is a coarse half second.
+ * "still" has nothing that moves.
+ */
+function heroStyle(
+  motion: MotionMode,
+  circumference: number,
+  characterStyle: string,
+  fps?: number,
+): string {
+  if (motion === 'still') return '';
+  const calm = motion === 'calm';
+  const half = fps ? Math.max(1, Math.round(1.25 * fps)) : 2;
+  const cycle = fps ? Number(((2 * half) / fps).toFixed(3)) : 2.5;
+  const ringA = fps ? Math.round(120 * fps) : 240;
+  const ringB = fps ? Math.round(70 * fps) : 140;
+  return `<style>
+.pulse{animation:pulse ${calm ? `${cycle}s steps(${half})` : '2.6s ease-in-out'} infinite}
+.sweep{animation:sweep 1.4s ease-out both}
+.spin-a{transform-origin:${RING_X}px ${RING_Y}px;animation:spin ${calm ? `120s steps(${ringA})` : '120s linear'} infinite}
+.spin-b{transform-origin:${RING_X}px ${RING_Y}px;animation:spin ${calm ? `70s steps(${ringB})` : '70s linear'} infinite reverse}
+.glitch{animation:glitch 6s steps(1) infinite}
+${characterStyle}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+@keyframes sweep{from{stroke-dashoffset:${circumference.toFixed(2)}}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes glitch{0%,94%,100%{transform:translate(0,0)}95%{transform:translate(5px,-1px)}97%{transform:translate(-4px,1px)}}
+@media (prefers-reduced-motion:reduce){.pulse,.sweep,.spin-a,.spin-b,.glitch,.char{animation:none}}
+</style>`;
+}
+
 export function renderHeroSvg(metrics: Metrics, options: HeroOptions = {}): string {
   const width = options.width ?? VIEW_WIDTH;
   const height = Math.round((width * VIEW_HEIGHT) / VIEW_WIDTH);
@@ -187,6 +228,7 @@ export function renderHeroSvg(metrics: Metrics, options: HeroOptions = {}): stri
   const calendar = contributions.calendar;
   const circumference = 2 * Math.PI * DIAL_RADIUS;
   const stack = options.stack;
+  const motion = options.motion ?? 'full';
 
   const glyphs = new GlyphSet();
   const text = (x: number, y: number, content: string, style: Style): string =>
@@ -205,7 +247,7 @@ export function renderHeroSvg(metrics: Metrics, options: HeroOptions = {}): stri
   const arc = 0.72 * 2 * Math.PI * 226;
   parts.push(
     ...(stack
-      ? [chromeLayer(VIEW_WIDTH, VIEW_HEIGHT, stack, skin)]
+      ? [chromeLayer(VIEW_WIDTH, VIEW_HEIGHT, stack, skin, motion)]
       : [`<rect width="${VIEW_WIDTH}" height="${VIEW_HEIGHT}" fill="${BG}"/>`]),
     ...(stack || !glow
       ? []
@@ -498,7 +540,8 @@ export function renderHeroSvg(metrics: Metrics, options: HeroOptions = {}): stri
     `GitHub profile for ${user.login}: ` +
     `${formatNumber(totals.stars)} ${plural(totals.stars, 'star', 'stars')} and ` +
     `${formatNumber(contributions.commits)} ${plural(contributions.commits, 'commit', 'commits')} in the last year`;
-  const characterStyle = options.character ? characterCss(options.character) : '';
+  const characterStyle =
+    options.character && motion !== 'still' ? characterCss(options.character) : '';
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}" role="img" aria-labelledby="hero-title">
 <title id="hero-title">${escapeXml(title)}</title>
 <defs>
@@ -512,19 +555,7 @@ ${ornaments ? `<linearGradient id="rowActive" x1="0" y1="0" x2="1" y2="0"><stop 
 <clipPath id="slot"><rect x="${HERO_SLOT.x}" y="${HERO_SLOT.y}" width="${HERO_SLOT.width}" height="${HERO_SLOT.height}"/></clipPath>
 ${glyphs.definitions()}
 </defs>
-<style>
-.pulse{animation:pulse 2.6s ease-in-out infinite}
-.sweep{animation:sweep 1.4s ease-out both}
-.spin-a{transform-origin:${RING_X}px ${RING_Y}px;animation:spin 120s linear infinite}
-.spin-b{transform-origin:${RING_X}px ${RING_Y}px;animation:spin 70s linear infinite reverse}
-.glitch{animation:glitch 6s steps(1) infinite}
-${characterStyle}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
-@keyframes sweep{from{stroke-dashoffset:${circumference.toFixed(2)}}}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes glitch{0%,94%,100%{transform:translate(0,0)}95%{transform:translate(5px,-1px)}97%{transform:translate(-4px,1px)}}
-@media (prefers-reduced-motion:reduce){.pulse,.sweep,.spin-a,.spin-b,.glitch,.char{animation:none}}
-</style>
+${heroStyle(motion, circumference, characterStyle, options.character ? (options.character.fps ?? 8) : undefined)}
 ${parts.join('\n')}
 </svg>
 `;

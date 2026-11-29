@@ -1,6 +1,7 @@
 import { getStreaks, mergeRate, type Metrics } from '@starforge/github-data';
 import { GlyphSet, drawText, escapeXml, measureCardText, type DrawTextStyle } from './card-text';
 import { chipStyle, edgeAttrs, resolveSkin, trackAttrs, type Skin, type SkinName } from './skin';
+import type { MotionMode } from './motion';
 
 /**
  * A neon HUD profile card as a self-contained SVG: yellow on black, chamfered panels, dashed
@@ -21,6 +22,12 @@ export interface CardOptions {
   width?: number;
   /** The look of the card. Default: cyberpunk. */
   skin?: SkinName | Skin;
+  /**
+   * How much the card moves: "full" (the default), "calm" (the same motion in a few coarse steps a
+   * second, on one shared beat) or "still" (none). An animated image is repainted as a whole while
+   * anything in it moves, so lively pieces are costly; see the README.
+   */
+  motion?: MotionMode;
 }
 
 const formatNumber = (value: number): string =>
@@ -48,6 +55,18 @@ export function fitName(name: string, maxWidth: number): { text: string; size: n
 }
 
 type Style = Omit<DrawTextStyle, 'fill'> & { fill?: string };
+
+/** The card's animation: "calm" steps the pulse, "still" has none. The dial's sweep runs once. */
+function cardStyle(motion: MotionMode, circumference: number): string {
+  if (motion === 'still') return '';
+  return `<style>
+.pulse{animation:pulse ${motion === 'calm' ? '2.5s steps(2)' : '2.6s ease-in-out'} infinite}
+.sweep{animation:sweep 1.4s ease-out both}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+@keyframes sweep{from{stroke-dashoffset:${circumference.toFixed(2)}}}
+@media (prefers-reduced-motion:reduce){.pulse,.sweep{animation:none}}
+</style>`;
+}
 
 export function renderCardSvg(metrics: Metrics, options: CardOptions = {}): string {
   const width = options.width ?? VIEW_WIDTH;
@@ -333,13 +352,7 @@ ${glow ? `<radialGradient id="bgGlow" cx="85%" cy="12%" r="70%"><stop offset="0"
 ${ornaments ? `<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" ${edge(0.05)}/></pattern>` : ''}
 ${glyphs.definitions()}
 </defs>
-<style>
-.pulse{animation:pulse 2.6s ease-in-out infinite}
-.sweep{animation:sweep 1.4s ease-out both}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
-@keyframes sweep{from{stroke-dashoffset:${circumference.toFixed(2)}}}
-@media (prefers-reduced-motion:reduce){.pulse,.sweep{animation:none}}
-</style>
+${cardStyle(options.motion ?? 'full', circumference)}
 ${parts.join('\n')}
 </svg>
 `;
