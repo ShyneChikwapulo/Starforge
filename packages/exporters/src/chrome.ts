@@ -1,4 +1,5 @@
 import { CYBERPUNK, edgeAttrs, type Skin } from './skin';
+import type { MotionMode } from './motion';
 
 /**
  * The neon HUD's page chrome: a solid background, a faint grid, glows along the two edges, and a
@@ -15,6 +16,10 @@ export const STEP = 60;
 const OUTER = 14;
 const INNER = 28;
 const CUT = 44;
+
+/** The rails' slow pulse: every piece of a stack would otherwise run it on its own clock. */
+const RAIL_PULSE_STYLE =
+  '<style>.rail-pulse{animation:railpulse 2.6s ease-in-out infinite}@keyframes railpulse{0%,100%{opacity:1}50%{opacity:.55}}@media (prefers-reduced-motion:reduce){.rail-pulse{animation:none}}</style>';
 
 /**
  * The calm page chrome: a flat background and a single thin border down each side, with rounded
@@ -51,6 +56,7 @@ export function chromeLayer(
   height: number,
   cap: Cap = 'none',
   skin: Skin = CYBERPUNK,
+  motion: MotionMode = 'full',
 ): string {
   if (!skin.ornaments) return calmChrome(width, height, cap, skin);
   const { accent: YELLOW, bg: BG } = skin.colors;
@@ -111,7 +117,7 @@ export function chromeLayer(
 <pattern id="grid" width="${STEP}" height="${STEP}" patternUnits="userSpaceOnUse"><path d="M${STEP},0 H0 V${STEP}" fill="none" stroke="${YELLOW}" stroke-opacity="0.035"/></pattern>
 <filter id="chromeGlow" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="2.6" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
-<style>.rail-pulse{animation:railpulse 2.6s ease-in-out infinite}@keyframes railpulse{0%,100%{opacity:1}50%{opacity:.55}}@media (prefers-reduced-motion:reduce){.rail-pulse{animation:none}}</style>
+${motion === 'full' ? RAIL_PULSE_STYLE : ''}
 <rect width="${width}" height="${height}" fill="${BG}"/>
 <rect width="260" height="${height}" fill="url(#edgeL)"/>
 <rect x="${width - 260}" width="260" height="${height}" fill="url(#edgeR)"/>

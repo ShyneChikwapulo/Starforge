@@ -11,3 +11,4 @@ export * from './skin';
 export * from './info-card';
 export * from './page-pieces';
 export { measureCardText } from './card-text';
+export * from './motion';
