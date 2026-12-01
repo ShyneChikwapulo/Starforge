@@ -227,7 +227,7 @@ export function renderHeroSvg(metrics: Metrics, options: HeroOptions = {}): stri
   const streaks = getStreaks(metrics);
   const calendar = contributions.calendar;
   const circumference = 2 * Math.PI * DIAL_RADIUS;
-  const stack = options.stack;
+  const stack = options.stack ?? (skin.blend ? 'none' : undefined);
   const motion = options.motion ?? 'full';
 
   const glyphs = new GlyphSet();

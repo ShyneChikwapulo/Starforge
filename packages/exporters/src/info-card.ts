@@ -187,23 +187,24 @@ export function renderInfoCardSvg(metrics: Metrics, options: InfoCardOptions): s
   const height = Math.ceil((contentBottom + 56) / GRID) * GRID;
 
   const frame = panel(12, 12, VIEW_WIDTH - 24, height - 24, { tl: 44, br: 44 });
-  const backdrop = options.stack
-    ? chromeLayer(VIEW_WIDTH, height, options.stack, skin, options.motion)
-    : [
-        `<rect width="${VIEW_WIDTH}" height="${height}" fill="${BG}"/>`,
-        ...(glow
-          ? [
-              `<rect width="${VIEW_WIDTH}" height="${height}" fill="url(#glowTR)"/>`,
-              `<rect width="${VIEW_WIDTH}" height="${height}" fill="url(#glowBL)"/>`,
-            ]
-          : []),
-        `<path d="${frame}" fill="none" ${edge(0.55)} stroke-width="1.6"/>`,
-        ...(ornaments
-          ? [
-              `<rect class="pulse" x="92" y="9" width="240" height="7" fill="${ACCENT}" filter="url(#glow)"/>`,
-            ]
-          : []),
-      ].join('\n');
+  const backdrop =
+    options.stack || skin.blend
+      ? chromeLayer(VIEW_WIDTH, height, options.stack ?? 'none', skin, options.motion)
+      : [
+          `<rect width="${VIEW_WIDTH}" height="${height}" fill="${BG}"/>`,
+          ...(glow
+            ? [
+                `<rect width="${VIEW_WIDTH}" height="${height}" fill="url(#glowTR)"/>`,
+                `<rect width="${VIEW_WIDTH}" height="${height}" fill="url(#glowBL)"/>`,
+              ]
+            : []),
+          `<path d="${frame}" fill="none" ${edge(0.55)} stroke-width="1.6"/>`,
+          ...(ornaments
+            ? [
+                `<rect class="pulse" x="92" y="9" width="240" height="7" fill="${ACCENT}" filter="url(#glow)"/>`,
+              ]
+            : []),
+        ].join('\n');
   const title = `${def.title} for ${login}, from GitHub data`;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${Math.round((width * height) / VIEW_WIDTH)}" viewBox="0 0 ${VIEW_WIDTH} ${height}" role="img" aria-labelledby="info-title">
