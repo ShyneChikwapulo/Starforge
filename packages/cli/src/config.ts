@@ -67,6 +67,11 @@ export const ConfigSchema = z
      */
     motion: z.enum(MOTION_MODES).default('full'),
     /**
+     * Draw on GitHub's own dark ground with no border, rails or frame, so that the cards melt into
+     * a dark README and a stacked page is one continuous panel. Off by default.
+     */
+    blend: z.boolean().default(false),
+    /**
      * Info cards to draw: plain cards of numbers, bars and grids, such as "languages" and
      * "heatmap". Each is written as <id>-card.svg.
      */

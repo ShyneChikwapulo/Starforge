@@ -61,6 +61,11 @@ export interface Skin {
    * of hues. Without it the heatmap uses the accent at rising opacity.
    */
   heat?: [string, string, string, string];
+  /**
+   * Draw on GitHub's own dark ground with nothing around it: no rails, frame or caps, so that a card
+   * has no edge to see and melts into a dark README. See `withBlend`.
+   */
+  blend?: boolean;
 }
 
 /** The attributes of an outline or divider, at `opacity` in a skin that tints them. */
@@ -224,4 +229,15 @@ export function accentProblem(accent: string): string | null {
     return `skinAccent ${hex} is too dark to see on the default skin: its contrast against ${background} is ${ratio.toFixed(1)}:1 and it needs at least ${MIN_ACCENT_CONTRAST}:1`;
   }
   return null;
+}
+
+/** GitHub's own dark background, the colour of a README in its default dark theme. */
+export const GITHUB_DARK = '#0d1117';
+
+/**
+ * The same skin on GitHub's dark ground, with no border: the ground matches the README, the page
+ * chrome shrinks to a soft haze, and stacked pieces become one continuous panel.
+ */
+export function withBlend(skin: Skin): Skin {
+  return { ...skin, blend: true, colors: { ...skin.colors, bg: GITHUB_DARK } };
 }

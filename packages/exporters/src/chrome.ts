@@ -51,6 +51,36 @@ function calmChrome(width: number, height: number, cap: Cap, skin: Skin): string
   return parts.join('\n');
 }
 
+/**
+ * The open page chrome: GitHub's dark ground and nothing around it. There are no rails, caps or
+ * frame, so a card has no edge to see and stacked pieces are one continuous panel. A soft haze of
+ * the accent sits just inside each side and is nothing at the very edge, so it never ends in a
+ * line; a faint grid keeps the HUD feel. Nothing depends on where a piece sits, so pieces join in
+ * any order.
+ */
+function blendChrome(width: number, height: number, skin: Skin): string {
+  const { accent, bg } = skin.colors;
+  const HAZE = 330;
+  const haze = (id: string, x1: number, x2: number): string =>
+    `<linearGradient id="${id}" x1="${x1}" y1="0" x2="${x2}" y2="0"><stop offset="0" stop-color="${accent}" stop-opacity="0"/><stop offset="0.22" stop-color="${accent}" stop-opacity="0.13"/><stop offset="1" stop-color="${accent}" stop-opacity="0"/></linearGradient>`;
+  const defs: string[] = [];
+  const parts = [`<rect width="${width}" height="${height}" fill="${bg}"/>`];
+  if (skin.glow) {
+    defs.push(haze('blendL', 0, 1), haze('blendR', 1, 0));
+    parts.push(
+      `<rect width="${HAZE}" height="${height}" fill="url(#blendL)"/>`,
+      `<rect x="${width - HAZE}" width="${HAZE}" height="${height}" fill="url(#blendR)"/>`,
+    );
+  }
+  if (skin.ornaments) {
+    defs.push(
+      `<pattern id="grid" width="${STEP}" height="${STEP}" patternUnits="userSpaceOnUse"><path d="M${STEP},0 H0 V${STEP}" fill="none" stroke="${accent}" stroke-opacity="0.035"/></pattern>`,
+    );
+    parts.push(`<rect width="${width}" height="${height}" fill="url(#grid)"/>`);
+  }
+  return `${defs.length > 0 ? `<defs>\n${defs.join('\n')}\n</defs>\n` : ''}${parts.join('\n')}`;
+}
+
 export function chromeLayer(
   width: number,
   height: number,
@@ -58,6 +88,7 @@ export function chromeLayer(
   skin: Skin = CYBERPUNK,
   motion: MotionMode = 'full',
 ): string {
+  if (skin.blend) return blendChrome(width, height, skin);
   if (!skin.ornaments) return calmChrome(width, height, cap, skin);
   const { accent: YELLOW, bg: BG } = skin.colors;
   const top = cap === 'top' || cap === 'both';
