@@ -346,6 +346,7 @@ All keys except `username` are optional.
 | `skin`            | `"cyberpunk"`                                     | The look of every card: `"cyberpunk"`, `"default"` or `"sunset"` (see [Skins](#skins))                                              |
 | `skinAccent`      | none                                              | The accent colour of the `"default"` skin, as `"#rrggbb"` or `"#rgb"`; the other skins keep their own colours (see [Skins](#skins)) |
 | `motion`          | `"full"`                                          | How much the cards move: `"full"`, `"calm"` or `"still"` (see [Motion](#motion))                                                    |
+| `blend`           | `false`                                           | Draw on GitHub's own dark ground with no border, rails or frame, so the cards melt into a dark README (see [Blend](#blend))         |
 | `infoCards`       | none                                              | Info cards to draw, such as `["languages", "heatmap"]`; each is written as `<id>-card.svg` (see [Info cards](#info-cards))          |
 | `saveMetrics`     | `true`                                            | Also write a `metrics.json` snapshot                                                                                                |
 
@@ -476,6 +477,19 @@ A few things worth knowing:
   `"both"` (it uses the dark set) but not `"light"`.
 - As with the other cards, the text is vector outlines and the motion is plain CSS; a viewer that
   prefers reduced motion sees the chrome still.
+
+## Blend
+
+By default a card is drawn on its own near-black ground, with rails and a frame along its edge. On a
+dark README that shows as a slab with a double border: the card's frame, then GitHub's own box.
+`blend` draws every piece on GitHub's dark ground (`#0d1117`) with nothing around it: no rails, caps
+or frame, only a soft haze of the accent just inside each side that fades to nothing at the very
+edge, and a faint grid. A card then has no edge to see, and a stacked page is one continuous panel
+with only the thin inner lines left visible. It works with every skin and with `skinAccent`.
+
+It matches GitHub's default dark theme. GitHub's "dark dimmed" and high-contrast themes use slightly
+different backgrounds, so a faint edge can show there, and on a light README the card is a dark panel
+with a crisp edge, though without the frame.
 
 ## Motion
 
