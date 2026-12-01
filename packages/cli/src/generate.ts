@@ -14,8 +14,10 @@ import {
   renderLoops,
   renderPresetCardSvg,
   renderSectionSvg,
+  resolveSkin,
   type Skin,
   type SkinName,
+  withBlend,
 } from '@starforge/exporters';
 import { collectMetrics, createGraphQLClient, type Metrics } from '@starforge/github-data';
 import { getPreset } from '@starforge/presets';
@@ -101,7 +103,10 @@ async function writeMetricsSnapshot(path: string, metrics: Metrics): Promise<voi
 
 /** The skin to draw with: the named skin, or the default skin in the user's accent colour. */
 function skinOf(config: StarforgeConfig): SkinName | Skin {
-  return config.skinAccent ? createDefaultSkin(normalizeHex(config.skinAccent)!) : config.skin;
+  const skin = config.skinAccent
+    ? createDefaultSkin(normalizeHex(config.skinAccent)!)
+    : config.skin;
+  return config.blend ? withBlend(resolveSkin(skin)) : skin;
 }
 
 /** Render one preset in every look, and write its files. */
