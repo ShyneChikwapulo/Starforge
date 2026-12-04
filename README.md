@@ -485,7 +485,7 @@ dark README that shows as a slab with a double border: the card's frame, then Gi
 `blend` draws every piece on GitHub's dark ground (`#0d1117`) with nothing around it: no rails, caps
 or frame, only a soft haze of the accent just inside each side that fades to nothing at the very
 edge, and a faint grid. A card then has no edge to see, and a stacked page is one continuous panel
-with only the thin inner lines left visible. It works with every skin and with `skinAccent`.
+with only the thin inner lines left visible. It works with every skin and with `skinAccent`. A preset's picture is painted on the same GitHub dark ground unless you set `background` yourself, so its edge does not show either.
 
 It matches GitHub's default dark theme. GitHub's "dark dimmed" and high-contrast themes use slightly
 different backgrounds, so a faint edge can show there, and on a light README the card is a dark panel

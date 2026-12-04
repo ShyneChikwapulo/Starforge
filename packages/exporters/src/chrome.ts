@@ -58,19 +58,34 @@ function calmChrome(width: number, height: number, cap: Cap, skin: Skin): string
  * line; a faint grid keeps the HUD feel. Nothing depends on where a piece sits, so pieces join in
  * any order.
  */
-function blendChrome(width: number, height: number, skin: Skin): string {
+function blendChrome(width: number, height: number, skin: Skin, cap: Cap): string {
   const { accent, bg } = skin.colors;
   const HAZE = 330;
+  const FADE = 160;
   const haze = (id: string, x1: number, x2: number): string =>
     `<linearGradient id="${id}" x1="${x1}" y1="0" x2="${x2}" y2="0"><stop offset="0" stop-color="${accent}" stop-opacity="0"/><stop offset="0.22" stop-color="${accent}" stop-opacity="0.13"/><stop offset="1" stop-color="${accent}" stop-opacity="0"/></linearGradient>`;
   const defs: string[] = [];
   const parts = [`<rect width="${width}" height="${height}" fill="${bg}"/>`];
   if (skin.glow) {
     defs.push(haze('blendL', 0, 1), haze('blendR', 1, 0));
-    parts.push(
+    const rects = [
       `<rect width="${HAZE}" height="${height}" fill="url(#blendL)"/>`,
       `<rect x="${width - HAZE}" width="${HAZE}" height="${height}" fill="url(#blendR)"/>`,
-    );
+    ];
+    const fadeTop = cap === 'top' || cap === 'both';
+    const fadeBottom = cap === 'bottom' || cap === 'both';
+    if (fadeTop || fadeBottom) {
+      // The outer end of a stack fades out over a few hundred units, so the haze does not stop at
+      // the image edge; the pieces between the ends do not fade, so the stack stays seamless.
+      const reach = Math.min(FADE, height / 2);
+      defs.push(
+        `<linearGradient id="blendFadeV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="${fadeTop ? 0 : 1}"/><stop offset="${(reach / height).toFixed(4)}" stop-color="#fff"/><stop offset="${(1 - reach / height).toFixed(4)}" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="${fadeBottom ? 0 : 1}"/></linearGradient>`,
+        `<mask id="blendFade" maskUnits="userSpaceOnUse" x="0" y="0" width="${width}" height="${height}"><rect width="${width}" height="${height}" fill="url(#blendFadeV)"/></mask>`,
+      );
+      parts.push('<g mask="url(#blendFade)">', ...rects, '</g>');
+    } else {
+      parts.push(...rects);
+    }
   }
   if (skin.ornaments) {
     defs.push(
@@ -88,7 +103,7 @@ export function chromeLayer(
   skin: Skin = CYBERPUNK,
   motion: MotionMode = 'full',
 ): string {
-  if (skin.blend) return blendChrome(width, height, skin);
+  if (skin.blend) return blendChrome(width, height, skin, cap);
   if (!skin.ornaments) return calmChrome(width, height, cap, skin);
   const { accent: YELLOW, bg: BG } = skin.colors;
   const top = cap === 'top' || cap === 'both';

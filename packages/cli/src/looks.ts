@@ -27,7 +27,8 @@ function rgb(hex: string): [number, number, number] {
 export function resolveLooks(config: StarforgeConfig): ResolvedLook[] {
   const themes: ThemeName[] = config.theme === 'both' ? ['dark', 'light'] : [config.theme];
   // A plain dark run keeps the original navy. Every other run uses GitHub's page colours unless told otherwise.
-  const background = config.background ?? (config.theme === 'dark' ? 'navy' : 'github');
+  const background =
+    config.background ?? (config.theme === 'dark' && !config.blend ? 'navy' : 'github');
   const bloom = config.bloom > 0 ? { strength: config.bloom, levels: 4 } : null;
   // On GitHub's own colours the legend text sits directly on the page, with no card behind it.
   const legendBackground =
