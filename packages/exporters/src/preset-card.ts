@@ -396,7 +396,7 @@ export function renderPresetCardSvg(metrics: Metrics, options: PresetCardOptions
   const frame = panel(12, 12, VIEW_WIDTH - 24, height - 24, { tl: 44, br: 44 });
   const backdrop =
     options.stack || skin.blend
-      ? chromeLayer(VIEW_WIDTH, height, options.stack ?? 'none', skin, options.motion)
+      ? chromeLayer(VIEW_WIDTH, height, options.stack ?? 'both', skin, options.motion)
       : [
           `<rect width="${VIEW_WIDTH}" height="${height}" fill="${BG}"/>`,
           ...(glow ? [`<rect width="${VIEW_WIDTH}" height="${height}" fill="url(#glowTR)"/>`] : []),
