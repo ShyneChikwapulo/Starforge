@@ -38,7 +38,7 @@ async function main(): Promise<void> {
 
   await mkdir(dirname(outPath), { recursive: true });
   await writeFile(outPath, encodePng(frame.width, frame.height, frame.data));
-  console.log(`Wrote ${outPath} (${width}x${height}, ${state.count} particles, seed ${seed}).`);
+  console.log(`Wrote ${outPath} (${width}x${height}, ${state.count} points, seed ${seed}).`);
 }
 
 main().catch((error: unknown) => {

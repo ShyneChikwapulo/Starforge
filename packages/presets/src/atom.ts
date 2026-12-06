@@ -305,7 +305,7 @@ function sphereMesh(radius: number, icon: LanguageIcon | undefined, language: Rg
  * - each ball is a language: its radius follows the square root of its share of your code, and it
  *   wears its logo on its front and back. The top six languages ride three interlocking rings, two to a
  *   ring, and every ring turns a whole number of times per loop so the animation loops cleanly
- * - the particle kitten at the centre is your year: each bright star is a calendar day, older
+ * - the point-cloud kitten at the centre is your year: each bright star is a calendar day, older
  *   days low and newer days high, dim when nothing happened and larger when busy
  * - the beads on the rings are repositories, sized by stars and coloured by language
  * - the thin lines between stars, the glow along the rings and the faint starfield are decoration
@@ -479,7 +479,7 @@ export const atomPreset: Preset = {
   id: 'atom',
   name: 'Atom',
   legend:
-    'Each ball is a language, sized by its share of your code and wearing its logo · the particle kitten at the centre is your year: each bright star is a day, newer days higher up, dim when quiet and larger when busy · the beads on the rings are repositories, sized by stars · the glow, the faint lines and the starfield are decoration',
+    'Each ball is a language, sized by its share of your code and wearing its logo · the point-cloud kitten at the centre is your year: each bright star is a day, newer days higher up, dim when quiet and larger when busy · the beads on the rings are repositories, sized by stars · the glow, the faint lines and the starfield are decoration',
   caption: 'Balls: languages by share · Stars: days, newer higher up · Ring beads: repositories',
   view: { yaw: VIEW_YAW, pitch: 0.22, distance: 54, fov: Math.PI / 4 },
   size: { width: 720, height: 720 },
