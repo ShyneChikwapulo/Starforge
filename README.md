@@ -6,7 +6,7 @@
   <a href="https://github.com/ShyneChikwapulo/starforge-template"><img src="https://raw.githubusercontent.com/ShyneChikwapulo/starforge-template/starforge-assets/hero.svg" alt="An animated neon HUD profile card built from GitHub activity: a name in a jagged display font, languages, headline numbers, a streak and an animated samurai in front of slowly turning rings" width="100%" /></a>
 </p>
 
-Turn your real GitHub activity into a living 3D visual for your profile README.
+Turn your real GitHub data into 3D visualisations for your profile README, with no third-party servers: a scheduled GitHub Action draws them from your own activity, and they keep themselves up to date.
 
 **New here? [Use the template](https://github.com/new?template_name=starforge-template&template_owner=ShyneChikwapulo)** to get a finished, animated profile like the one above in
 about five minutes, with nothing to edit by hand.
@@ -46,11 +46,11 @@ config. Click an image to jump to its documentation, or open it in 3D.
       A solid tree that grows through your year, one leaf per contribution
     </td>
     <td align="center">
-      <a href="#atom"><img src="https://raw.githubusercontent.com/ShyneChikwapulo/Starforge/examples/atom.webp" alt="An animated atom: balls wearing programming language logos orbit three rings around a particle kitten" width="400" /></a>
+      <a href="#atom"><img src="https://raw.githubusercontent.com/ShyneChikwapulo/Starforge/examples/atom.webp" alt="An animated atom: balls wearing programming language logos orbit three rings around a point-cloud kitten" width="400" /></a>
       <br />
       <b><a href="#atom">Atom</a></b> · <a href="https://shynechikwapulo.github.io/Starforge/?preset=atom">explore in 3D</a>
       <br />
-      Language logo balls orbiting a particle kitten of your year
+      Language logo balls orbiting a point-cloud kitten of your year
     </td>
   </tr>
   <tr>
@@ -123,7 +123,7 @@ presets and your own character.
    <p align="center">
      <img
        src="https://raw.githubusercontent.com/YOUR-LOGIN/YOUR-REPO/starforge-assets/atom.webp"
-       alt="Animated atom built from my GitHub activity. Each ball is a language I use, and the particle kitten at the centre is the last year of my activity."
+       alt="Animated atom built from my GitHub activity. Each ball is a language I use, and the point-cloud kitten at the centre is the last year of my activity."
        width="480"
      />
    </p>
@@ -158,7 +158,7 @@ all of them and morphs one into another (`?preset=tunnel` opens it directly).
 | ---------------------- | ------------------------------------------------------------------------------------------------------ |
 | Spiral arms            | Your top six languages. Colour is the language colour; density is the square root of its share of code |
 | Bright stars on arms   | Your public repositories. Size is stars (log scale); older repositories sit closer to the core         |
-| Ring particles         | One per day of the last year. Height and brightness follow that day's contributions                    |
+| Ring points            | One per day of the last year. Height and brightness follow that day's contributions                    |
 | Shimmer and slow orbit | Decoration only; they carry no data                                                                    |
 
 ### Tunnel
@@ -203,7 +203,7 @@ all of them and morphs one into another (`?preset=tunnel` opens it directly).
 | Foliage haze        | Decoration that follows activity; it is not a count                                                                        |
 
 Leaf counts are honest. A day with N contributions grows exactly N leaves. Only past about 3,000
-leaves, or on a very small particle budget, are the counts scaled down proportionally, and
+leaves, or on a very small point budget, are the counts scaled down proportionally, and
 hovering a leaf in the viewer then reads "part of N contributions that day".
 
 ### Atom
@@ -255,7 +255,7 @@ A few things worth knowing:
 
 A few things worth knowing:
 
-- Everything is solid: the board and the pieces are lit 3D meshes, with no glow. The particles in
+- Everything is solid: the board and the pieces are lit 3D meshes, with no glow. The points in
   this preset give off no light. There is one per day so the viewer can explain a day on hover, and
   the rest exist so that presets can morph into one another.
 - A year is 53 weeks across, so this is a wide banner (960 × 200 by default). The camera sways from
@@ -295,7 +295,7 @@ named after the preset, for example `atom-legend.svg`:
 ## Explore in 3D
 
 The animation is a compact teaser. The interactive viewer renders the same data in real time,
-with far more particles. Drag to orbit, scroll to zoom, and hover a day, a repository, a leaf or a
+with far more points. Drag to orbit, scroll to zoom, and hover a day, a repository, a leaf or a
 language ball to read the data behind it. Link to it from your README with your own repository in
 the query string:
 
@@ -312,7 +312,7 @@ anywhere else. Optional parameters:
 | `user=login`                      | none                 | Shortcut for `repo=login/login` (your profile repo) |
 | `branch=name`                     | `main`               | Branch to read the metrics from                     |
 | `preset=name`                     | `galaxy`             | `galaxy`, `tunnel`, `tree`, `atom` or `chess`       |
-| `particles=n`                     | `12000`              | Particle count (1,000 to 60,000)                    |
+| `particles=n`                     | `12000`              | Point count (1,000 to 60,000)                       |
 | `seed=n`                          | `1`                  | Changes the scattered dust, not your data           |
 | `bloom`, `exposure`, `brightness` | `0.35`, `1.2`, `0.9` | Lighting                                            |
 
