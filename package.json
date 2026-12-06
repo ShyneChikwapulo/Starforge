@@ -2,7 +2,7 @@
   "name": "starforge",
   "version": "0.0.0",
   "private": true,
-  "description": "Turn GitHub activity into deterministic 3D particle visuals for your profile README",
+  "description": "Turn your GitHub data into 3D visualisations, with no third-party servers",
   "license": "MIT",
   "type": "module",
   "scripts": {
