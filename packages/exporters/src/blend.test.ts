@@ -5,7 +5,7 @@ import { renderHeroSvg } from './hero';
 import { renderInfoCardSvg } from './info-card';
 import { renderFooterSvg, renderSectionSvg } from './page-pieces';
 import { renderPresetCardSvg } from './preset-card';
-import { CYBERPUNK, SUNSET, createDefaultSkin, resolveSkin, withBlend } from './skin';
+import { CYBERPUNK, createDefaultSkin, withBlend } from './skin';
 
 const base = createSampleMetrics();
 const GROUND = '#0d1117';
@@ -38,14 +38,12 @@ describe('withBlend', () => {
     withBlend(CYBERPUNK);
     expect(CYBERPUNK.blend).toBeUndefined();
     expect(CYBERPUNK.colors.bg).not.toBe(GROUND);
-    expect(resolveSkin('sunset')).toBe(SUNSET);
   });
 });
 
 describe('the open page chrome', () => {
   const skins = {
     cyberpunk: withBlend(CYBERPUNK),
-    sunset: withBlend(SUNSET),
     default: withBlend(createDefaultSkin()),
   };
 
@@ -98,7 +96,7 @@ describe('the open page chrome', () => {
   });
 
   it('has no glow and so no fade for a skin without one', () => {
-    const svg = chromeLayer(1200, 120, 'both', withBlend(SUNSET));
+    const svg = chromeLayer(1200, 120, 'both', withBlend(createDefaultSkin()));
     expect(svg).not.toContain('blendL');
     expect(svg).not.toContain('blendFade');
   });

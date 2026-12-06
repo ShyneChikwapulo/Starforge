@@ -55,8 +55,5 @@ describe('generate with blend', () => {
       expect(svg, name).toContain('#0d1117');
     }
     expect(accent.hero).toContain('#ff2e88');
-    const sunset = await pieces({ blend: true, skin: 'sunset' });
-    expect(sunset.footer).toContain('#0d1117');
-    expect(sunset.footer).not.toContain('#0b081b');
   });
 });

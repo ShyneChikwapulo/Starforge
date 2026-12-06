@@ -343,7 +343,7 @@ All keys except `username` are optional.
 | `page`            | `false`                                           | Draw the hero and preset cards as pieces of one stacked page, and also write `footer.svg` (see [Page theme](#page-theme))           |
 | `divider`         | none                                              | With `page`: also write `divider.svg`, a section heading with this title                                                            |
 | `presets`         | none                                              | Several presets in one run, such as `["galaxy", "tree"]`; takes the place of `preset` (see [Several presets](#several-presets))     |
-| `skin`            | `"cyberpunk"`                                     | The look of every card: `"cyberpunk"`, `"default"` or `"sunset"` (see [Skins](#skins))                                              |
+| `skin`            | `"cyberpunk"`                                     | The look of every card: `"cyberpunk"` or `"default"` (see [Skins](#skins))                                                          |
 | `skinAccent`      | none                                              | The accent colour of the `"default"` skin, as `"#rrggbb"` or `"#rgb"`; the other skins keep their own colours (see [Skins](#skins)) |
 | `motion`          | `"full"`                                          | How much the cards move: `"full"`, `"calm"` or `"still"` (see [Motion](#motion))                                                    |
 | `blend`           | `false`                                           | Draw on GitHub's own dark ground with no border, rails or frame, so the cards melt into a dark README (see [Blend](#blend))         |
@@ -554,7 +554,7 @@ Each legend states its own rules, so the numbers are never a mystery:
 
 A few things worth knowing:
 
-- Info cards take the `skin` like every other card. In the default skin the heatmap uses GitHub's greens, and in the sunset skin a ramp from plum through magenta and orange to gold.
+- Info cards take the `skin` like every other card. In the default skin the heatmap uses GitHub's greens.
 - Every card is 1200 units wide and as tall as its content, rounded up to a multiple of 60, so cards shown at full width line up and stack neatly.
 - Names are set in capitals, and characters the baked font does not have are dropped.
 - As with the other cards, the text is vector outlines and the only motion is the pulsing edge, which a viewer that prefers reduced motion sees still.
@@ -698,20 +698,15 @@ Commit the README together with your metrics snapshot, as the
 
 ## Skins
 
-Every card can be drawn in one of three looks, chosen with `skin`:
+Every card can be drawn in one of two looks, chosen with `skin`:
 
 - `cyberpunk` (the default): yellow on black, cut corners, a glow, pulsing bars and, on the hero, a
   jagged display font for your name.
 - `default`: GitHub's own dark colours, rounded corners and flat borders, with no glow, no
   decoration and no motion but the dial's sweep. A calmer choice for a work profile.
-- `sunset`: warm orange on aubergine, with leaning panels and chips, and a heatmap that runs from
-  plum through magenta and orange to gold. A warmer page, with the same honest cards.
 
 <img src="https://raw.githubusercontent.com/ShyneChikwapulo/Starforge/examples/card.svg" alt="The profile card in the cyberpunk skin" width="49%" />
 <img src="https://raw.githubusercontent.com/ShyneChikwapulo/Starforge/examples/card-default.svg" alt="The profile card in the default skin" width="49%" />
-<img src="https://raw.githubusercontent.com/ShyneChikwapulo/Starforge/examples/card-sunset.svg" alt="The profile card in the sunset skin" width="49%" />
-
-<img src="https://raw.githubusercontent.com/ShyneChikwapulo/Starforge/examples/sunset-heatmap-card.svg" alt="The activity heatmap info card in the sunset skin" width="100%" />
 
 ```json
 { "username": "your-github-login", "skin": "default", "hero": true, "presetCard": true }
