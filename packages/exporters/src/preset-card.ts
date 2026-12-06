@@ -228,13 +228,14 @@ export function renderPresetCardSvg(metrics: Metrics, options: PresetCardOptions
     chipX += w + 10;
   });
 
-  // The animation's window: clipped to a cut-corner shape, with scanlines and a vignette over it.
+  // The animation's window: clipped to a cut-corner shape, with scanlines and a vignette over it,
+  // except on a white page, where those black overlays would turn the window grey.
   let win: Box = { x: PAD, y: TOP, w: CONTENT, h: 0 };
   const windowParts = (box: Box): string[] => [
     `<g clip-path="url(#win)">`,
     `<rect x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" fill="${BG}"/>`,
     `<image x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" preserveAspectRatio="xMidYMid slice" href="${media.href}"/>`,
-    ...(ornaments
+    ...(ornaments && !skin.light
       ? [
           `<rect x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" fill="url(#scan)"/>`,
           `<rect x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" fill="url(#vignette)"/>`,
@@ -416,8 +417,8 @@ export function renderPresetCardSvg(metrics: Metrics, options: PresetCardOptions
 ${glow ? `<filter id="glow" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="2.6" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>` : ''}
 ${glow ? `<radialGradient id="glowTR" cx="88%" cy="10%" r="60%"><stop offset="0" stop-color="${YELLOW}" stop-opacity="0.18"/><stop offset="1" stop-color="${YELLOW}" stop-opacity="0"/></radialGradient>` : ''}
 ${glow ? `<radialGradient id="glowBL" cx="6%" cy="96%" r="50%"><stop offset="0" stop-color="${YELLOW}" stop-opacity="0.12"/><stop offset="1" stop-color="${YELLOW}" stop-opacity="0"/></radialGradient>` : ''}
-${ornaments ? `<radialGradient id="vignette" cx="50%" cy="50%" r="75%"><stop offset="0.6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.45"/></radialGradient>` : ''}
-${ornaments ? `<pattern id="scan" width="6" height="4" patternUnits="userSpaceOnUse"><rect width="6" height="1" fill="#000" fill-opacity="0.16"/></pattern>` : ''}
+${ornaments && !skin.light ? `<radialGradient id="vignette" cx="50%" cy="50%" r="75%"><stop offset="0.6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.45"/></radialGradient>` : ''}
+${ornaments && !skin.light ? `<pattern id="scan" width="6" height="4" patternUnits="userSpaceOnUse"><rect width="6" height="1" fill="#000" fill-opacity="0.16"/></pattern>` : ''}
 <clipPath id="win"><path d="${panel(win.x, win.y, win.w, win.h, { tl: 22, br: 22 })}"/></clipPath>
 ${glyphs.definitions()}
 </defs>
