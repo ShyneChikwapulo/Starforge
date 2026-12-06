@@ -61,6 +61,11 @@ export interface Skin {
    * to see and melts into the README, whatever its colour. See `withBlend`.
    */
   blend?: boolean;
+  /**
+   * The twin drawn for a white page: dark text, a white ground and an accent that reads on it. See
+   * `withLight`.
+   */
+  light?: boolean;
 }
 
 /** The attributes of an outline or divider, at `opacity` in a skin that tints them. */
@@ -204,4 +209,62 @@ export const GITHUB_DARK = '#0d1117';
  */
 export function withBlend(skin: Skin): Skin {
   return { ...skin, blend: true, colors: { ...skin.colors, bg: GITHUB_DARK } };
+}
+
+/** White, the ground of GitHub's light theme. */
+export const LIGHT_GROUND = '#ffffff';
+
+/** The least contrast a light accent may have against white: WCAG AA for normal text. */
+export const MIN_LIGHT_CONTRAST = 4.5;
+
+/** The default skin's own accent: a different one means the user chose it with `skinAccent`. */
+const DEFAULT_SKIN_ACCENT = '#3fb950';
+
+/** The neutrals of a light twin, after GitHub's own light palette. */
+const LIGHT_NEUTRALS = {
+  bg: LIGHT_GROUND,
+  panel: '#f6f8fa',
+  row: '#eef1f4',
+  text: '#1f2328',
+  muted: '#57606a',
+  soft: '#424a53',
+};
+
+/** `hex` darkened in small steps until it reads on white, or unchanged when it already does. */
+export function darkenForWhite(hex: string): string {
+  let current = normalizeHex(hex) ?? hex;
+  for (
+    let step = 0;
+    step < 60 && contrastRatio(current, LIGHT_GROUND) < MIN_LIGHT_CONTRAST;
+    step++
+  ) {
+    const channels = [1, 3, 5].map((at) =>
+      Math.round(parseInt(current.slice(at, at + 2), 16) * 0.88),
+    );
+    current = `#${channels.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
+  }
+  return current;
+}
+
+/**
+ * The twin of a skin for a white page: dark text on a white ground, an accent that reads on it
+ * (purple for cyberpunk, green for default, a chosen accent darkened until it is readable), no
+ * glow, and no ground, like `withBlend`. Shape, chips, ornaments and the wordmark are the skin's own.
+ */
+export function withLight(skin: Skin): Skin {
+  const custom =
+    skin.name === 'default' && skin.colors.accent.toLowerCase() !== DEFAULT_SKIN_ACCENT;
+  const [accent, accent2] =
+    skin.name === 'cyberpunk'
+      ? ['#8250df', '#bf3989']
+      : [custom ? darkenForWhite(skin.colors.accent) : '#1a7f37', '#0969da'];
+  return {
+    ...skin,
+    light: true,
+    blend: true,
+    glow: false,
+    colors: { accent: accent!, accent2: accent2!, ...LIGHT_NEUTRALS },
+    lines: skin.lines === 'accent' ? 'accent' : '#d0d7de',
+    tracks: skin.tracks === 'accent' ? 'accent' : '#d8dee4',
+  };
 }
