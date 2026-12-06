@@ -52,20 +52,21 @@ function calmChrome(width: number, height: number, cap: Cap, skin: Skin): string
 }
 
 /**
- * The open page chrome: GitHub's dark ground and nothing around it. There are no rails, caps or
- * frame, so a card has no edge to see and stacked pieces are one continuous panel. A soft haze of
+ * The open page chrome: no ground at all, so the page shows through in whatever colour it is, on any
+ * device. There are no rails, caps or frame, so a card has no edge to see and stacked pieces are one
+ * continuous panel. A soft haze of
  * the accent sits just inside each side and is nothing at the very edge, so it never ends in a
  * line; a faint grid keeps the HUD feel. Nothing depends on where a piece sits, so pieces join in
  * any order.
  */
 function blendChrome(width: number, height: number, skin: Skin, cap: Cap): string {
-  const { accent, bg } = skin.colors;
+  const { accent } = skin.colors;
   const HAZE = 330;
   const FADE = 160;
   const haze = (id: string, x1: number, x2: number): string =>
     `<linearGradient id="${id}" x1="${x1}" y1="0" x2="${x2}" y2="0"><stop offset="0" stop-color="${accent}" stop-opacity="0"/><stop offset="0.22" stop-color="${accent}" stop-opacity="0.13"/><stop offset="1" stop-color="${accent}" stop-opacity="0"/></linearGradient>`;
   const defs: string[] = [];
-  const parts = [`<rect width="${width}" height="${height}" fill="${bg}"/>`];
+  const parts: string[] = [];
   if (skin.glow) {
     defs.push(haze('blendL', 0, 1), haze('blendR', 1, 0));
     const rects = [
