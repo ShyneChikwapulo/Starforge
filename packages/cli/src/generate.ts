@@ -18,6 +18,7 @@ import {
   type Skin,
   type SkinName,
   withBlend,
+  withLight,
 } from '@starforge/exporters';
 import { collectMetrics, createGraphQLClient, type Metrics } from '@starforge/github-data';
 import { getPreset } from '@starforge/presets';
@@ -52,8 +53,9 @@ export interface GeneratedPreset {
   id: string;
   /** One variant per theme: two when `theme` is "both", otherwise one. */
   variants: GeneratedVariant[];
-  /** Present when `presetCard` is enabled. */
+  /** Present when `presetCard` is enabled and the page has light twins. */
   presetCard?: string;
+  presetCardLight?: string;
 }
 
 export interface GenerateResult {
@@ -75,6 +77,11 @@ export interface GenerateResult {
   footer?: string;
   /** One per entry of `infoCards`, in order. */
   infoCards?: string[];
+  /**
+   * The light twins (`hero-light.svg` and so on) written beside the files above, for a page that
+   * has both `blend` and `theme: "both"`: every piece's white-page version, and each preset card's.
+   */
+  lightTwins?: string[];
   /** Present when `legend` is enabled. */
   legend?: string;
   animationBytes: number;
@@ -101,12 +108,27 @@ async function writeMetricsSnapshot(path: string, metrics: Metrics): Promise<voi
   await writeFile(path, `${JSON.stringify(metrics, null, 2)}\n`);
 }
 
-/** The skin to draw with: the named skin, or the default skin in the user's accent colour. */
+/** The skin before blending: the named skin, or the default skin in the user's accent colour. */
+function baseSkinOf(config: StarforgeConfig): SkinName | Skin {
+  return config.skinAccent ? createDefaultSkin(normalizeHex(config.skinAccent)!) : config.skin;
+}
+
+/** The skin to draw with: the base skin, blended when `blend` is on. */
 function skinOf(config: StarforgeConfig): SkinName | Skin {
-  const skin = config.skinAccent
-    ? createDefaultSkin(normalizeHex(config.skinAccent)!)
-    : config.skin;
+  const skin = baseSkinOf(config);
   return config.blend ? withBlend(resolveSkin(skin)) : skin;
+}
+
+/** The skin of the white-page twins: only a blended page that asks for both themes has them. */
+function lightSkinOf(config: StarforgeConfig): Skin | undefined {
+  return config.blend && config.theme === 'both'
+    ? withLight(resolveSkin(baseSkinOf(config)))
+    : undefined;
+}
+
+/** `hero.svg` becomes `hero-light.svg`. */
+function lightPath(path: string): string {
+  return path.replace(/\.svg$/, '-light.svg');
 }
 
 /** Render one preset in every look, and write its files. */
@@ -117,6 +139,7 @@ async function generatePreset(
   looks: ReturnType<typeof resolveLooks>,
   directory: string,
   webpBinary: string | undefined,
+  lightSkin: Skin | undefined,
 ): Promise<GeneratedPreset> {
   const preset = getPreset(id)!;
   const width = config.width ?? preset.size.width;
@@ -176,24 +199,29 @@ async function generatePreset(
   }
 
   let presetCardPath: string | undefined;
+  let presetCardLightPath: string | undefined;
   if (config.presetCard) {
-    const source = variants.find((variant) => variant.theme === 'dark') ?? variants[0]!;
-    const animation = await readFile(source.animation);
     const type = config.format === 'webp' ? 'image/webp' : 'image/png';
-    presetCardPath = join(directory, `${id}-card.svg`);
-    await writeFile(
-      presetCardPath,
-      renderPresetCardSvg(metrics, {
+    const cardOf = async (theme: ThemeName, skin: SkinName | Skin): Promise<string> => {
+      const source = variants.find((variant) => variant.theme === theme) ?? variants[0]!;
+      const animation = await readFile(source.animation);
+      return renderPresetCardSvg(metrics, {
         stack: config.page ? 'none' : undefined,
-        skin: skinOf(config),
+        skin,
         motion: config.motion,
         preset,
         media: { href: `data:${type};base64,${animation.toString('base64')}`, width, height },
-      }),
-    );
+      });
+    };
+    presetCardPath = join(directory, `${id}-card.svg`);
+    await writeFile(presetCardPath, await cardOf('dark', skinOf(config)));
+    if (lightSkin) {
+      presetCardLightPath = lightPath(presetCardPath);
+      await writeFile(presetCardLightPath, await cardOf('light', lightSkin));
+    }
   }
 
-  return { id, variants, presetCard: presetCardPath };
+  return { id, variants, presetCard: presetCardPath, presetCardLight: presetCardLightPath };
 }
 
 export async function generate(options: GenerateOptions): Promise<GenerateResult> {
@@ -214,9 +242,28 @@ export async function generate(options: GenerateOptions): Promise<GenerateResult
   const directory = resolve(options.cwd ?? process.cwd(), config.outputDir);
   await mkdir(directory, { recursive: true });
 
+  const lightSkin = lightSkinOf(config);
+  const twins: string[] = [];
+  const writePiece = async (
+    path: string,
+    render: (skin: SkinName | Skin) => string,
+  ): Promise<void> => {
+    await writeFile(path, render(skinOf(config)));
+    if (lightSkin) {
+      const twin = lightPath(path);
+      await writeFile(twin, render(lightSkin));
+      twins.push(twin);
+    }
+  };
+
   const presets: GeneratedPreset[] = [];
   for (const id of presetIds(config)) {
-    presets.push(await generatePreset(config, id, metrics, looks, directory, options.webpBinary));
+    presets.push(
+      await generatePreset(config, id, metrics, looks, directory, options.webpBinary, lightSkin),
+    );
+  }
+  for (const preset of presets) {
+    if (preset.presetCardLight) twins.push(preset.presetCardLight);
   }
 
   let metricsPath: string | undefined;
@@ -228,10 +275,7 @@ export async function generate(options: GenerateOptions): Promise<GenerateResult
   let cardPath: string | undefined;
   if (config.card) {
     cardPath = join(directory, 'card.svg');
-    await writeFile(
-      cardPath,
-      renderCardSvg(metrics, { skin: skinOf(config), motion: config.motion }),
-    );
+    await writePiece(cardPath, (skin) => renderCardSvg(metrics, { skin, motion: config.motion }));
   }
 
   let heroPath: string | undefined;
@@ -240,12 +284,11 @@ export async function generate(options: GenerateOptions): Promise<GenerateResult
       ? await loadHeroCharacter(resolve(options.cwd ?? process.cwd(), config.heroCharacter))
       : undefined;
     heroPath = join(directory, 'hero.svg');
-    await writeFile(
-      heroPath,
+    await writePiece(heroPath, (skin) =>
       renderHeroSvg(metrics, {
         character,
         stack: config.page ? 'top' : undefined,
-        skin: skinOf(config),
+        skin,
         motion: config.motion,
       }),
     );
@@ -254,11 +297,10 @@ export async function generate(options: GenerateOptions): Promise<GenerateResult
   const infoCardPaths: string[] = [];
   for (const id of config.infoCards ?? []) {
     const path = join(directory, `${id}-card.svg`);
-    await writeFile(
-      path,
+    await writePiece(path, (skin) =>
       renderInfoCardSvg(metrics, {
         card: id,
-        skin: skinOf(config),
+        skin,
         motion: config.motion,
         stack: config.page ? 'none' : undefined,
       }),
@@ -270,15 +312,14 @@ export async function generate(options: GenerateOptions): Promise<GenerateResult
   let dividerPath: string | undefined;
   if (config.page) {
     footerPath = join(directory, 'footer.svg');
-    await writeFile(
-      footerPath,
-      renderFooterSvg(metrics, { skin: skinOf(config), motion: config.motion }),
+    await writePiece(footerPath, (skin) =>
+      renderFooterSvg(metrics, { skin, motion: config.motion }),
     );
     if (config.divider) {
       dividerPath = join(directory, 'divider.svg');
-      await writeFile(
-        dividerPath,
-        renderSectionSvg(config.divider, { skin: skinOf(config), motion: config.motion }),
+      const title = config.divider;
+      await writePiece(dividerPath, (skin) =>
+        renderSectionSvg(title, { skin, motion: config.motion }),
       );
     }
   }
@@ -296,6 +337,7 @@ export async function generate(options: GenerateOptions): Promise<GenerateResult
     divider: dividerPath,
     footer: footerPath,
     infoCards: infoCardPaths,
+    lightTwins: twins,
     legend: firstVariant.legend,
     animationBytes: firstVariant.animationBytes,
     variants: first.variants,
