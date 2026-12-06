@@ -322,33 +322,33 @@ With no `repo` or `user` it shows sample data.
 
 All keys except `username` are optional.
 
-| Key               | Default                                           | Meaning                                                                                                                             |
-| ----------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `username`        | required                                          | GitHub login to visualise                                                                                                           |
-| `preset`          | `"galaxy"`                                        | `"galaxy"`, `"tunnel"`, `"tree"`, `"atom"` or `"chess"`. Output files are named after it, for example `atom.webp`                   |
-| `outputDir`       | `"starforge"`                                     | Where files are written                                                                                                             |
-| `format`          | `"webp"`                                          | `"webp"` (small, lossy) or `"apng"` (lossless, large)                                                                               |
-| `width`, `height` | the preset's own size                             | Pixel size: width 32 to 1600, height 32 to 1000                                                                                     |
-| `frames`, `fps`   | `60`, `15`                                        | Loop length (2 to 240 frames) and speed (1 to 60)                                                                                   |
-| `quality`         | `80`                                              | Lossy WebP quality, 0 to 100                                                                                                        |
-| `bloom`           | `0.9`                                             | Glow strength, 0 to 3; `0` turns it off. Solid parts (the tree's wood, the atom's balls) never glow                                 |
-| `seed`            | `1`                                               | Changes the scattered dust, not your data                                                                                           |
-| `legend`          | `true`                                            | Also write `<preset>-legend.svg`, a caption strip that spells out the data                                                          |
-| `card`            | `false`                                           | Also write `card.svg`, a neon HUD profile card (see [Profile card](#profile-card))                                                  |
-| `theme`           | `"dark"`                                          | `"dark"`, `"light"` or `"both"`. `both` also writes a second set named with `-light`, drawn for white pages                         |
-| `background`      | navy for a plain `dark` run, `"github"` otherwise | `"github"`, `"transparent"`, or a page colour such as `"#0d1117"` (see [Light and dark pages](#light-and-dark-pages))               |
-| `hero`            | `false`                                           | Also write `hero.svg`, a large neon HUD banner and profile card (see [Hero card](#hero-card))                                       |
-| `heroCharacter`   | none                                              | A folder with `sprite.webp` and `meta.json`: the hero card's animated character                                                     |
-| `presetCard`      | `false`                                           | Also write `<preset>-card.svg`, the animation inside a neon HUD card (see [Preset cards](#preset-cards))                            |
-| `page`            | `false`                                           | Draw the hero and preset cards as pieces of one stacked page, and also write `footer.svg` (see [Page theme](#page-theme))           |
-| `divider`         | none                                              | With `page`: also write `divider.svg`, a section heading with this title                                                            |
-| `presets`         | none                                              | Several presets in one run, such as `["galaxy", "tree"]`; takes the place of `preset` (see [Several presets](#several-presets))     |
-| `skin`            | `"cyberpunk"`                                     | The look of every card: `"cyberpunk"` or `"default"` (see [Skins](#skins))                                                          |
-| `skinAccent`      | none                                              | The accent colour of the `"default"` skin, as `"#rrggbb"` or `"#rgb"`; the other skins keep their own colours (see [Skins](#skins)) |
-| `motion`          | `"full"`                                          | How much the cards move: `"full"`, `"calm"` or `"still"` (see [Motion](#motion))                                                    |
-| `blend`           | `false`                                           | Draw on GitHub's own dark ground with no border, rails or frame, so the cards melt into a dark README (see [Blend](#blend))         |
-| `infoCards`       | none                                              | Info cards to draw, such as `["languages", "heatmap"]`; each is written as `<id>-card.svg` (see [Info cards](#info-cards))          |
-| `saveMetrics`     | `true`                                            | Also write a `metrics.json` snapshot                                                                                                |
+| Key               | Default                                           | Meaning                                                                                                                                               |
+| ----------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `username`        | required                                          | GitHub login to visualise                                                                                                                             |
+| `preset`          | `"galaxy"`                                        | `"galaxy"`, `"tunnel"`, `"tree"`, `"atom"` or `"chess"`. Output files are named after it, for example `atom.webp`                                     |
+| `outputDir`       | `"starforge"`                                     | Where files are written                                                                                                                               |
+| `format`          | `"webp"`                                          | `"webp"` (small, lossy) or `"apng"` (lossless, large)                                                                                                 |
+| `width`, `height` | the preset's own size                             | Pixel size: width 32 to 1600, height 32 to 1000                                                                                                       |
+| `frames`, `fps`   | `60`, `15`                                        | Loop length (2 to 240 frames) and speed (1 to 60)                                                                                                     |
+| `quality`         | `80`                                              | Lossy WebP quality, 0 to 100                                                                                                                          |
+| `bloom`           | `0.9`                                             | Glow strength, 0 to 3; `0` turns it off. Solid parts (the tree's wood, the atom's balls) never glow                                                   |
+| `seed`            | `1`                                               | Changes the scattered dust, not your data                                                                                                             |
+| `legend`          | `true`                                            | Also write `<preset>-legend.svg`, a caption strip that spells out the data                                                                            |
+| `card`            | `false`                                           | Also write `card.svg`, a neon HUD profile card (see [Profile card](#profile-card))                                                                    |
+| `theme`           | `"dark"`                                          | `"dark"`, `"light"` or `"both"`. `both` also writes a second set named with `-light`, drawn for white pages                                           |
+| `background`      | navy for a plain `dark` run, `"github"` otherwise | `"github"`, `"transparent"`, or a page colour such as `"#0d1117"` (see [Light and dark pages](#light-and-dark-pages))                                 |
+| `hero`            | `false`                                           | Also write `hero.svg`, a large neon HUD banner and profile card (see [Hero card](#hero-card))                                                         |
+| `heroCharacter`   | none                                              | A folder with `sprite.webp` and `meta.json`: the hero card's animated character                                                                       |
+| `presetCard`      | `false`                                           | Also write `<preset>-card.svg`, the animation inside a neon HUD card (see [Preset cards](#preset-cards))                                              |
+| `page`            | `false`                                           | Draw the hero and preset cards as pieces of one stacked page, and also write `footer.svg` (see [Page theme](#page-theme))                             |
+| `divider`         | none                                              | With `page`: also write `divider.svg`, a section heading with this title                                                                              |
+| `presets`         | none                                              | Several presets in one run, such as `["galaxy", "tree"]`; takes the place of `preset` (see [Several presets](#several-presets))                       |
+| `skin`            | `"cyberpunk"`                                     | The look of every card: `"cyberpunk"` or `"default"` (see [Skins](#skins))                                                                            |
+| `skinAccent`      | none                                              | The accent colour of the `"default"` skin, as `"#rrggbb"` or `"#rgb"`; the other skins keep their own colours (see [Skins](#skins))                   |
+| `motion`          | `"full"`                                          | How much the cards move: `"full"`, `"calm"` or `"still"` (see [Motion](#motion))                                                                      |
+| `blend`           | `false`                                           | Draw with no ground, border, rails or frame, so the cards melt into any README; with `theme` `"both"` also write `-light` twins (see [Blend](#blend)) |
+| `infoCards`       | none                                              | Info cards to draw, such as `["languages", "heatmap"]`; each is written as `<id>-card.svg` (see [Info cards](#info-cards))                            |
+| `saveMetrics`     | `true`                                            | Also write a `metrics.json` snapshot                                                                                                                  |
 
 Smaller files are mostly a matter of size and length: the previews in the [gallery](#gallery) are
 480 pixels wide, 48 frames at 16 fps, quality 70.
@@ -481,15 +481,57 @@ A few things worth knowing:
 ## Blend
 
 By default a card is drawn on its own near-black ground, with rails and a frame along its edge. On a
-dark README that shows as a slab with a double border: the card's frame, then GitHub's own box.
-`blend` draws every piece on GitHub's dark ground (`#0d1117`) with nothing around it: no rails, caps
-or frame, only a soft haze of the accent just inside each side that fades to nothing at the very
-edge, and a faint grid. A card then has no edge to see, and a stacked page is one continuous panel
-with only the thin inner lines left visible. It works with every skin and with `skinAccent`. A preset's picture is painted on the same GitHub dark ground unless you set `background` yourself, so its edge does not show either.
+README that shows as a slab with a double border: the card's frame, then GitHub's own box. `blend`
+draws every piece with **no ground at all** and nothing around it: no rails, caps or frame, only a
+soft haze of the accent just inside each side that fades to nothing at the very edge, and a faint
+grid. The page shows through in whatever colour it is, so a card has no edge to see on GitHub's dark
+theme, on its dimmed and high-contrast themes, or in the darker colours of the mobile app, and a
+stacked page is one continuous panel with only the thin inner lines left visible. It works with
+every skin and with `skinAccent`.
 
-It matches GitHub's default dark theme. GitHub's "dark dimmed" and high-contrast themes use slightly
-different backgrounds, so a faint edge can show there, and on a light README the card is a dark panel
-with a crisp edge, though without the frame.
+Pieces drawn this way have light text on a dark panel, so on a white page they would be hard to
+read. Set `"theme": "both"` as well and every piece is also written as a **light twin** with
+`-light` in its name (`hero-light.svg`, `languages-card-light.svg`, `atom-card-light.svg` and so
+on): dark text, panels in GitHub's light greys, and an accent that reads on white. That accent is
+purple for the cyberpunk skin and green for the default skin; a `skinAccent` is darkened until its
+contrast against white is at least 4.5:1.
+
+```json
+{ "username": "your-github-login", "hero": true, "page": true, "blend": true, "theme": "both" }
+```
+
+Show the right file with a `<picture>` element; the `<img>` inside is the fallback and keeps
+`align="top"` so stacked pieces still join:
+
+```html
+<picture>
+  <source
+    media="(prefers-color-scheme: dark)"
+    srcset="https://raw.githubusercontent.com/YOUR-LOGIN/YOUR-REPO/starforge-assets/hero.svg"
+  />
+  <source
+    media="(prefers-color-scheme: light)"
+    srcset="https://raw.githubusercontent.com/YOUR-LOGIN/YOUR-REPO/starforge-assets/hero-light.svg"
+  />
+  <img
+    align="top"
+    src="https://raw.githubusercontent.com/YOUR-LOGIN/YOUR-REPO/starforge-assets/hero.svg"
+    width="100%"
+    alt="My GitHub profile"
+  /> </picture
+><br />
+```
+
+A few things worth knowing:
+
+- GitHub's own appearance setting decides which file a `<picture>` shows, not your operating
+  system's: with a single theme chosen on GitHub, that theme wins.
+- A renderer that does not understand `<picture>` (some mirrors, e-mail and editor previews) shows
+  the dark file, which is hard to read on white.
+- With `blend` but without `"theme": "both"` you only get the dark files, which suit dark pages.
+- A preset's picture keeps a solid ground, dark (`#0d1117`) or white, because transparency costs
+  about 23 percent more to decode and makes the file bigger. Its window is a framed screen with its
+  own thin outline, so a slightly different page colour does not show it as a slab.
 
 ## Motion
 
