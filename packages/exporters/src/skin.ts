@@ -57,8 +57,8 @@ export interface Skin {
    */
   wordmark: boolean;
   /**
-   * Draw on GitHub's own dark ground with nothing around it: no rails, frame or caps, so that a card
-   * has no edge to see and melts into a dark README. See `withBlend`.
+   * Draw with no ground and nothing around it: no rails, frame or caps, so that a card has no edge
+   * to see and melts into the README, whatever its colour. See `withBlend`.
    */
   blend?: boolean;
 }
@@ -198,8 +198,9 @@ export function accentProblem(accent: string): string | null {
 export const GITHUB_DARK = '#0d1117';
 
 /**
- * The same skin on GitHub's dark ground, with no border: the ground matches the README, the page
- * chrome shrinks to a soft haze, and stacked pieces become one continuous panel.
+ * The same skin with no ground and no border: the page chrome shrinks to a soft haze, and stacked
+ * pieces become one continuous panel. `bg` stays GitHub's dark, because chip text, the dial's centre
+ * and a preset's window are painted with it.
  */
 export function withBlend(skin: Skin): Skin {
   return { ...skin, blend: true, colors: { ...skin.colors, bg: GITHUB_DARK } };

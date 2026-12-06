@@ -7,6 +7,7 @@ import { parseConfig } from './config';
 import { generate } from './generate';
 
 const metrics = createSampleMetrics();
+const GROUND_RECT = /<rect width="1200" height="\d+" fill="#[0-9a-fA-F]{3,8}"\/>/;
 const small = { username: 'sample-user', width: 64, height: 32, frames: 3, format: 'apng' };
 const page = {
   ...small,
@@ -42,9 +43,9 @@ describe('generate with blend', () => {
     expect(all.footer).not.toContain('#0d1117');
   });
 
-  it('draws every piece of the page on GitHub dark, with no rails', async () => {
+  it('draws every piece of the page with no ground and no rails', async () => {
     for (const [name, svg] of Object.entries(await pieces({ blend: true }))) {
-      expect(svg, name).toContain('#0d1117');
+      expect(svg, name).not.toMatch(GROUND_RECT);
       expect(svg, name).not.toContain('rail-pulse');
     }
   });
@@ -52,7 +53,7 @@ describe('generate with blend', () => {
   it('works with another skin and with an accent colour', async () => {
     const accent = await pieces({ blend: true, skin: 'default', skinAccent: '#ff2e88' });
     for (const [name, svg] of Object.entries(accent)) {
-      expect(svg, name).toContain('#0d1117');
+      expect(svg, name).not.toMatch(GROUND_RECT);
     }
     expect(accent.hero).toContain('#ff2e88');
   });

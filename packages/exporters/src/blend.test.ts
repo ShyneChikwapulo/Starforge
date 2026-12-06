@@ -9,6 +9,7 @@ import { CYBERPUNK, createDefaultSkin, withBlend } from './skin';
 
 const base = createSampleMetrics();
 const GROUND = '#0d1117';
+const GROUND_RECT = /<rect width="1200" height="\d+" fill="#[0-9a-fA-F]{3,8}"\/>/;
 const CAPS: Cap[] = ['top', 'bottom', 'both', 'none'];
 const preset = { id: 'atom', name: 'Atom', caption: 'Arms: languages · Stars: repositories' };
 const media = { href: 'data:image/webp;base64,AAAA', width: 1280, height: 720 };
@@ -47,17 +48,14 @@ describe('the open page chrome', () => {
     default: withBlend(createDefaultSkin()),
   };
 
-  it.each(Object.entries(skins))(
-    'draws only a ground and a haze for %s: no rails, caps or pulses',
-    (_, skin) => {
-      const svg = chromeLayer(1200, 120, 'both', skin);
-      expect(svg).toContain(`fill="${GROUND}"`);
-      expect(svg).not.toContain('stroke-width');
-      expect(svg).not.toContain('rail-pulse');
-      expect(svg).not.toContain('<style>');
-      expect(svg).not.toContain('filter=');
-    },
-  );
+  it.each(Object.entries(skins))('draws no ground, rails, caps or pulses for %s', (_, skin) => {
+    const svg = chromeLayer(1200, 120, 'both', skin);
+    expect(svg).not.toMatch(GROUND_RECT);
+    expect(svg).not.toContain('stroke-width');
+    expect(svg).not.toContain('rail-pulse');
+    expect(svg).not.toContain('<style>');
+    expect(svg).not.toContain('filter=');
+  });
 
   it.each(Object.entries(skins))(
     'draws the same whatever the cap, apart from its fade, so pieces join in any order (%s)',
@@ -99,6 +97,7 @@ describe('the open page chrome', () => {
     const svg = chromeLayer(1200, 120, 'both', withBlend(createDefaultSkin()));
     expect(svg).not.toContain('blendL');
     expect(svg).not.toContain('blendFade');
+    expect(svg).toBe('');
   });
 });
 
@@ -115,9 +114,9 @@ describe('pieces on the open ground', () => {
     footer: renderFooterSvg(base, { skin }),
   });
 
-  it('are drawn on GitHub dark, with nothing of the old ground', () => {
+  it('have no ground of their own, and nothing of the old one', () => {
     for (const [name, svg] of Object.entries(pieces())) {
-      expect(svg, name).toContain(GROUND);
+      expect(svg, name).not.toMatch(GROUND_RECT);
       expect(svg, name).not.toContain(CYBERPUNK.colors.bg);
     }
   });
