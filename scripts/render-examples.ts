@@ -25,7 +25,7 @@ import { PRESET_IDS, getPreset } from '../packages/presets/src/index';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUTPUT_DIR = '.starforge/examples';
 const WIDTH = 480;
-/** Wide banners, like the chessboard, need more pixels to stay readable. */
+/** Wide banners need more pixels to stay readable. */
 const WIDE_WIDTH = 900;
 
 async function main(): Promise<void> {
@@ -82,7 +82,6 @@ async function main(): Promise<void> {
     ['galaxy-card.svg', await cardFor('galaxy')],
     ['atom-card.svg', await cardFor('atom')],
     ['tree-page.svg', await cardFor('tree', 'none')],
-    ['chess-page.svg', await cardFor('chess', 'none')],
     ['languages-card.svg', renderInfoCardSvg(metrics, { card: 'languages' })],
     ['heatmap-card.svg', renderInfoCardSvg(metrics, { card: 'heatmap' })],
     ['opensource-card.svg', renderInfoCardSvg(metrics, { card: 'opensource' })],
