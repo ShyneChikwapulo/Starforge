@@ -85,3 +85,18 @@ export function addBox(b: MeshBuilder, center: Vec, size: Vec, color: Rgb): void
     triangle(b, a, d, e);
   }
 }
+
+/** Copy a finished mesh, such as a piece of text, into the builder, moved by `at`. */
+export function addMesh(b: MeshBuilder, mesh: SolidMesh, at: Vec): void {
+  const first = b.positions.length / 3;
+  for (let i = 0; i < mesh.positions.length; i += 3) {
+    b.positions.push(
+      mesh.positions[i]! + at[0],
+      mesh.positions[i + 1]! + at[1],
+      mesh.positions[i + 2]! + at[2],
+    );
+  }
+  for (const value of mesh.normals) b.normals.push(value);
+  for (const value of mesh.colors) b.colors.push(value);
+  for (const index of mesh.indices) b.indices.push(first + index);
+}

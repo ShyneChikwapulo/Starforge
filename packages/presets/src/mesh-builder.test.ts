@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addBox, createMeshBuilder, toMesh } from './mesh-builder';
+import { addBox, addMesh, createMeshBuilder, toMesh } from './mesh-builder';
 
 const box = (() => {
   const b = createMeshBuilder();
@@ -55,5 +55,21 @@ describe('addBox', () => {
         (ux * vy - uy * vx) * n[i * 3 + 2]!;
       expect(facing).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('addMesh', () => {
+  it('copies a mesh to a new place, keeping its shape, normals and colours', () => {
+    const b = createMeshBuilder();
+    addBox(b, [0, 0, 0], [1, 1, 1], [1, 0, 0]);
+    addMesh(b, box, [10, 0, 0]);
+    const mesh = toMesh(b);
+    expect(mesh.positions.length / 3).toBe(48);
+    expect(mesh.indices.length / 3).toBe(24);
+    expect(Math.max(...mesh.indices)).toBe(47);
+    expect(mesh.positions[24 * 3]).toBeCloseTo(box.positions[0]! + 10, 5);
+    expect(mesh.positions[24 * 3 + 1]).toBeCloseTo(box.positions[1]!, 5);
+    expect(mesh.normals[24 * 3]).toBe(box.normals[0]);
+    expect(mesh.colors[24 * 3]).toBeCloseTo(box.colors[0]!, 6);
   });
 });

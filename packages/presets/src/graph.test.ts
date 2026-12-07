@@ -10,6 +10,8 @@ import {
   buildGraph,
   graphPreset,
   levelDays,
+  monthLabels,
+  peakText,
 } from './graph';
 import { getPreset } from './registry';
 
@@ -123,12 +125,12 @@ describe('buildGraph', () => {
     expect(mesh!.indices.length).toBeGreaterThan(0);
     let top = -Infinity;
     for (let i = 0; i < mesh!.positions.length; i += 3) {
-      expect(Math.abs(mesh!.positions[i]!)).toBeLessThanOrEqual(columns / 2 + 0.7);
-      expect(mesh!.positions[i + 1]!).toBeGreaterThanOrEqual(BASE_Y - 0.31);
-      expect(Math.abs(mesh!.positions[i + 2]!)).toBeLessThanOrEqual(4.2);
+      expect(Math.abs(mesh!.positions[i]!)).toBeLessThanOrEqual(columns / 2 + 5);
+      expect(mesh!.positions[i + 1]!).toBeGreaterThanOrEqual(BASE_Y - 3);
+      expect(Math.abs(mesh!.positions[i + 2]!)).toBeLessThanOrEqual(4.6);
       top = Math.max(top, mesh!.positions[i + 1]!);
     }
-    expect(top).toBeCloseTo(FLOOR_Y + MAX_BAR, 4);
+    expect(top).toBeGreaterThan(FLOOR_Y + MAX_BAR + 1);
   });
 
   it('is deterministic for a seed', () => {
@@ -164,7 +166,7 @@ describe('buildGraph', () => {
     for (let i = 1; i < result.mesh!.positions.length; i += 3) {
       top = Math.max(top, result.mesh!.positions[i]!);
     }
-    expect(top).toBeCloseTo(FLOOR_Y, 4);
+    expect(top).toBeLessThan(FLOOR_Y + 1);
     expect(result.entities.some((e) => e.detail.includes('busiest day'))).toBe(false);
   });
 
@@ -204,5 +206,56 @@ describe('graphPreset', () => {
     expect(graphPreset.view.yaw).toBeCloseTo(Math.PI / 6, 6);
     expect(graphPreset.view.pitch).toBeCloseTo(Math.atan(1 / Math.SQRT2), 3);
     expect(graphPreset.sway).toBeGreaterThan(0);
+  });
+});
+
+describe('monthLabels', () => {
+  const { squares } = layoutDays(calendar);
+  const labels = monthLabels(calendar, squares);
+
+  it('names the months in order, as three capital letters', () => {
+    expect(labels.length).toBeGreaterThanOrEqual(11);
+    expect(labels.length).toBeLessThanOrEqual(13);
+    for (const label of labels) expect(label.text).toMatch(/^[A-Z]{3}$/);
+    const names = [
+      'JAN',
+      'FEB',
+      'MAR',
+      'APR',
+      'MAY',
+      'JUN',
+      'JUL',
+      'AUG',
+      'SEP',
+      'OCT',
+      'NOV',
+      'DEC',
+    ];
+    // A rolling year can start and end in the same month, so only the order is checked.
+    for (let i = 1; i < labels.length; i++) {
+      const step = names.indexOf(labels[i]!.text) - names.indexOf(labels[i - 1]!.text);
+      expect((step + 12) % 12).toBe(1);
+    }
+  });
+
+  it('runs from the left of the image to the right, which is towards -x', () => {
+    for (let i = 1; i < labels.length; i++) expect(labels[i]!.x).toBeLessThan(labels[i - 1]!.x);
+  });
+
+  it('leaves room for every label', () => {
+    for (let i = 1; i < labels.length; i++) {
+      expect(labels[i - 1]!.x - labels[i]!.x).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it('has none for an empty calendar', () => {
+    expect(monthLabels([], [])).toEqual([]);
+  });
+});
+
+describe('peakText', () => {
+  it('gives the date and the count in plain capitals', () => {
+    expect(peakText('2026-10-12', 274)).toBe('OCT 12: 274');
+    expect(peakText('2026-01-05', 3)).toBe('JAN 5: 3');
   });
 });
