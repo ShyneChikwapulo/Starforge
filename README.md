@@ -17,7 +17,7 @@ interactive viewer, where you can orbit, zoom and hover to read the data behind 
 
 ## Gallery
 
-Four presets, each a different way of looking at the same data. Pick one with a single line of
+Five presets, each a different way of looking at the same data. Pick one with a single line of
 config. Click an image to jump to its documentation, or open it in 3D.
 
 <table>
@@ -51,6 +51,15 @@ config. Click an image to jump to its documentation, or open it in 3D.
       <b><a href="#atom">Atom</a></b> · <a href="https://shynechikwapulo.github.io/Starforge/?preset=atom">explore in 3D</a>
       <br />
       Language logo balls orbiting a point-cloud kitten of your year
+    </td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2">
+      <a href="#graph"><img src="https://raw.githubusercontent.com/ShyneChikwapulo/Starforge/examples/graph.webp" alt="An animated isometric bar graph of a year of GitHub activity: one bar per day, taller and greener on busier days, with month and weekday labels and a flag on the busiest day" width="640" /></a>
+      <br />
+      <b><a href="#graph">Contribution graph</a></b> · <a href="https://shynechikwapulo.github.io/Starforge/?preset=graph">explore in 3D</a>
+      <br />
+      Your year as an isometric skyline: a bar for every day, and a flag on your busiest one
     </td>
   </tr>
   <tr>
@@ -125,12 +134,13 @@ presets and your own character.
 Choose one with `"preset"` in `starforge.config.json`. The interactive viewer has a switch between
 all of them and morphs one into another (`?preset=tunnel` opens it directly).
 
-| Preset   | Default size | Best for                                                           |
-| -------- | ------------ | ------------------------------------------------------------------ |
-| `galaxy` | 800 × 400    | An at-a-glance overview of languages, repositories and the year    |
-| `tunnel` | 800 × 400    | Seeing how your activity and projects unfold over time             |
-| `tree`   | 720 × 720    | A friendly picture of the year, with a leaf for every contribution |
-| `atom`   | 720 × 720    | Showing off the languages you use, with their logos                |
+| Preset   | Default size | Best for                                                                   |
+| -------- | ------------ | -------------------------------------------------------------------------- |
+| `galaxy` | 800 × 400    | An at-a-glance overview of languages, repositories and the year            |
+| `tunnel` | 800 × 400    | Seeing how your activity and projects unfold over time                     |
+| `tree`   | 720 × 720    | A friendly picture of the year, with a leaf for every contribution         |
+| `atom`   | 720 × 720    | Showing off the languages you use, with their logos                        |
+| `graph`  | 960 × 480    | Your year as a skyline of bars, with the months and your busiest day named |
 
 ### Galaxy
 
@@ -223,6 +233,38 @@ A few things worth knowing:
 - In the interactive viewer each ball turns to face you, and hovering one shows the language and
   its share of your code.
 
+### Graph
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/ShyneChikwapulo/Starforge/examples/graph.webp" alt="An animated isometric bar graph built from sample GitHub activity" width="640" />
+  <br />
+  <img src="https://raw.githubusercontent.com/ShyneChikwapulo/Starforge/examples/graph-legend.svg" alt="Legend for the graph: a bar is a day, its height is the logarithm of its contributions, its colour how busy it was among your active days" width="640" />
+</p>
+
+```json
+{ "username": "your-github-login", "preset": "graph" }
+```
+
+| Element                   | Data it encodes                                                                                                                                                                     |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bars                      | One per day of the last year, laid out like GitHub's own graph: a week to a column, the oldest week at the left, a weekday to a row with Sunday furthest from the camera            |
+| Height of a bar           | The logarithm of that day's contributions against your busiest day, so one huge day does not flatten the rest. Every active day gets at least a small height so that it can be seen |
+| Colour of a bar           | How busy the day was among your active days: the quartiles of your busy days, the same steps as the heatmap card. A year where every active day is alike is all one colour          |
+| Flat tiles                | Days with no activity                                                                                                                                                               |
+| Month and weekday names   | A month's name stands under the front edge at the week it starts (a month too close to the next one gets none); MON, WED and FRI stand level with their rows                        |
+| Pole and flag             | Your busiest day, with its date and its real count. If several days tie, the latest one                                                                                             |
+| Floor and the camera sway | Decoration only                                                                                                                                                                     |
+
+A few things worth knowing:
+
+- Height is a logarithm, not a straight proportion, which is why a day with 3 contributions is
+  still visible next to a day with 300. The count on the flag is the real number.
+- The floor, the bars and the lettering are solid, lit 3D shapes, like the tree's wood. The
+  points that sit above each bar give off no light: they are there so that hovering a day in the
+  viewer tells you its date and count.
+- The camera looks from about 35 degrees above and 30 degrees round, which is close to isometric
+  (true isometric is 45 degrees round) and lets a 53-week board lie across a wide frame.
+
 ## Where the images live
 
 The animation changes every day, and committing a new binary daily would bloat your repository
@@ -273,7 +315,7 @@ anywhere else. Optional parameters:
 | `repo=owner/name`                 | none                 | Repository containing `starforge/metrics.json`      |
 | `user=login`                      | none                 | Shortcut for `repo=login/login` (your profile repo) |
 | `branch=name`                     | `main`               | Branch to read the metrics from                     |
-| `preset=name`                     | `galaxy`             | `galaxy`, `tunnel`, `tree` or `atom`                |
+| `preset=name`                     | `galaxy`             | `galaxy`, `tunnel`, `tree`, `atom` or `graph`       |
 | `particles=n`                     | `12000`              | Point count (1,000 to 60,000)                       |
 | `seed=n`                          | `1`                  | Changes the scattered dust, not your data           |
 | `bloom`, `exposure`, `brightness` | `0.35`, `1.2`, `0.9` | Lighting                                            |
@@ -287,7 +329,7 @@ All keys except `username` are optional.
 | Key               | Default                                           | Meaning                                                                                                                                               |
 | ----------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `username`        | required                                          | GitHub login to visualise                                                                                                                             |
-| `preset`          | `"galaxy"`                                        | `"galaxy"`, `"tunnel"`, `"tree"` or `"atom"`. Output files are named after it, for example `atom.webp`                                                |
+| `preset`          | `"galaxy"`                                        | `"galaxy"`, `"tunnel"`, `"tree"`, `"atom"` or `"graph"`. Output files are named after it, for example `atom.webp`                                     |
 | `outputDir`       | `"starforge"`                                     | Where files are written                                                                                                                               |
 | `format`          | `"webp"`                                          | `"webp"` (small, lossy) or `"apng"` (lossless, large)                                                                                                 |
 | `width`, `height` | the preset's own size                             | Pixel size: width 32 to 1600, height 32 to 1000                                                                                                       |
@@ -428,7 +470,7 @@ full width:
 
 A few things worth knowing:
 
-- Wide presets (galaxy and tunnel) put the animation across the card with the legend under
+- Wide presets (galaxy, tunnel and graph) put the animation across the card with the legend under
   it. Square presets (tree and atom) put a legend panel beside it. The layout follows the shape of
   the animation.
 - Every card is 1200 units wide and as tall as its content, rounded up to a multiple of 60, so
@@ -577,6 +619,7 @@ joins the next without a seam, so a README made of them reads as a single HUD. T
 
 <img align="top" src="https://raw.githubusercontent.com/ShyneChikwapulo/Starforge/examples/page-divider.svg" width="100%" /><br>
 <img align="top" src="https://raw.githubusercontent.com/ShyneChikwapulo/Starforge/examples/tree-page.svg" width="100%" /><br>
+<img align="top" src="https://raw.githubusercontent.com/ShyneChikwapulo/Starforge/examples/graph-page.svg" width="100%" /><br>
 <img align="top" src="https://raw.githubusercontent.com/ShyneChikwapulo/Starforge/examples/page-footer.svg" width="100%" />
 
 ```json
