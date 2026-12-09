@@ -34,7 +34,7 @@ async function main(): Promise<void> {
 
   for (const id of PRESET_IDS) {
     const { size } = getPreset(id)!;
-    const width = size.width / size.height > 1.5 ? WIDE_WIDTH : WIDTH;
+    const width = size.width / size.height > 3 ? WIDE_WIDTH : WIDTH;
     const config = parseConfig({
       username: 'sample-user',
       preset: id,
@@ -67,7 +67,7 @@ async function main(): Promise<void> {
   // The preset cards wrap each animation, and the page pieces show how they stack.
   const frameSize = (id: string): { width: number; height: number } => {
     const { size } = getPreset(id)!;
-    const width = size.width / size.height > 1.5 ? WIDE_WIDTH : WIDTH;
+    const width = size.width / size.height > 3 ? WIDE_WIDTH : WIDTH;
     return { width, height: Math.round((width * size.height) / size.width) };
   };
   const cardFor = async (id: string, stack?: 'none'): Promise<string> => {
@@ -82,12 +82,12 @@ async function main(): Promise<void> {
     ['galaxy-card.svg', await cardFor('galaxy')],
     ['atom-card.svg', await cardFor('atom')],
     ['tree-page.svg', await cardFor('tree', 'none')],
-    ['graph-page.svg', await cardFor('graph', 'none')],
     ['languages-card.svg', renderInfoCardSvg(metrics, { card: 'languages' })],
     ['heatmap-card.svg', renderInfoCardSvg(metrics, { card: 'heatmap' })],
     ['opensource-card.svg', renderInfoCardSvg(metrics, { card: 'opensource' })],
     ['rhythm-card.svg', renderInfoCardSvg(metrics, { card: 'rhythm' })],
-    ['page-divider.svg', renderSectionSvg('Presets', { subtitle: 'Five ways to see one year' })],
+    ['graph-card.svg', renderInfoCardSvg(metrics, { card: 'graph' })],
+    ['page-divider.svg', renderSectionSvg('Presets', { subtitle: 'Four ways to see one year' })],
     ['page-footer.svg', renderFooterSvg(metrics)],
   ];
   for (const [name, svg] of pieces) {
