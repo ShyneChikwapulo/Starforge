@@ -26,12 +26,12 @@ describe('generate with a preset card', () => {
   });
 
   it('writes <preset>-card.svg with the animation inside', async () => {
-    const config = parseConfig({ ...small, preset: 'chess', presetCard: true });
+    const config = parseConfig({ ...small, preset: 'tunnel', presetCard: true });
     const result = await generate({ config, metrics, cwd });
-    expect(result.presetCard).toBe(join(result.directory, 'chess-card.svg'));
+    expect(result.presetCard).toBe(join(result.directory, 'tunnel-card.svg'));
     const svg = await readFile(result.presetCard!, 'utf8');
     expect(svg).toContain('href="data:image/png;base64,');
-    expect(svg).toContain('aria-label="CHESSBOARD"');
+    expect(svg).toContain('aria-label="TUNNEL"');
   });
 
   it('puts the card last in the list of files to publish', async () => {

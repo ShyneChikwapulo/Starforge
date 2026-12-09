@@ -2,6 +2,7 @@ import type { Metrics } from '@starforge/github-data';
 import { GlyphSet, drawText, escapeXml, measureCardText } from './card-text';
 import { chromeLayer, type Cap } from './chrome';
 import type { MotionMode } from './motion';
+import { graphCard } from './info-graph';
 import { heatmapCard } from './info-heatmap';
 import {
   CONTENT,
@@ -38,6 +39,7 @@ const CARDS: Record<InfoCardId, InfoCardDef> = {
   heatmap: heatmapCard,
   opensource: openSourceCard,
   rhythm: rhythmCard,
+  graph: graphCard,
 };
 
 export interface InfoCardOptions {
@@ -116,6 +118,7 @@ export function renderInfoCardSvg(metrics: Metrics, options: InfoCardOptions): s
     text,
     edge,
     track,
+    motion: options.motion ?? 'full',
   };
 
   const parts: string[] = [];

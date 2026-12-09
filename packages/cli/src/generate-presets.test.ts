@@ -20,19 +20,19 @@ afterEach(async () => {
 
 describe('generate with several presets', () => {
   it('writes every preset, in the order listed', async () => {
-    const config = parseConfig({ ...small, presets: ['chess', 'galaxy'] });
+    const config = parseConfig({ ...small, presets: ['tunnel', 'galaxy'] });
     const result = await generate({ config, metrics, cwd });
-    expect(result.presets.map((preset) => preset.id)).toEqual(['chess', 'galaxy']);
+    expect(result.presets.map((preset) => preset.id)).toEqual(['tunnel', 'galaxy']);
     const files = await readdir(result.directory);
-    for (const name of ['chess.png', 'chess-legend.svg', 'galaxy.png', 'galaxy-legend.svg']) {
+    for (const name of ['tunnel.png', 'tunnel-legend.svg', 'galaxy.png', 'galaxy-legend.svg']) {
       expect(files).toContain(name);
     }
   });
 
   it('describes the first preset in the top-level fields', async () => {
-    const config = parseConfig({ ...small, presets: ['chess', 'galaxy'] });
+    const config = parseConfig({ ...small, presets: ['tunnel', 'galaxy'] });
     const result = await generate({ config, metrics, cwd });
-    expect(result.animation).toBe(join(result.directory, 'chess.png'));
+    expect(result.animation).toBe(join(result.directory, 'tunnel.png'));
     expect(result.variants).toBe(result.presets[0]!.variants);
   });
 
@@ -45,7 +45,7 @@ describe('generate with several presets', () => {
   it('writes one card per preset, and shared pieces once', async () => {
     const config = parseConfig({
       ...small,
-      presets: ['chess', 'galaxy'],
+      presets: ['tunnel', 'galaxy'],
       presetCard: true,
       hero: true,
       page: true,
@@ -53,21 +53,21 @@ describe('generate with several presets', () => {
     });
     const result = await generate({ config, metrics, cwd });
     expect(result.presets.map((preset) => preset.presetCard)).toEqual([
-      join(result.directory, 'chess-card.svg'),
+      join(result.directory, 'tunnel-card.svg'),
       join(result.directory, 'galaxy-card.svg'),
     ]);
     expect(formatStepOutputs(result)).toBe(
       `directory=${result.directory}\nfiles=` +
-        'chess.png chess-poster.png chess-legend.svg galaxy.png galaxy-poster.png galaxy-legend.svg ' +
-        'hero.svg chess-card.svg galaxy-card.svg divider.svg footer.svg\n',
+        'tunnel.png tunnel-poster.png tunnel-legend.svg galaxy.png galaxy-poster.png galaxy-legend.svg ' +
+        'hero.svg tunnel-card.svg galaxy-card.svg divider.svg footer.svg\n',
     );
   });
 
   it('writes both themes for every preset', async () => {
-    const config = parseConfig({ ...small, presets: ['chess', 'galaxy'], theme: 'both' });
+    const config = parseConfig({ ...small, presets: ['tunnel', 'galaxy'], theme: 'both' });
     const result = await generate({ config, metrics, cwd });
     const files = await readdir(result.directory);
-    for (const name of ['chess.png', 'chess-light.png', 'galaxy.png', 'galaxy-light.png']) {
+    for (const name of ['tunnel.png', 'tunnel-light.png', 'galaxy.png', 'galaxy-light.png']) {
       expect(files).toContain(name);
     }
   });
