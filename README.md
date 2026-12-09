@@ -17,7 +17,7 @@ interactive viewer, where you can orbit, zoom and hover to read the data behind 
 
 ## Gallery
 
-Five presets, each a different way of looking at the same data. Pick one with a single line of
+Four presets, each a different way of looking at the same data. Pick one with a single line of
 config. Click an image to jump to its documentation, or open it in 3D.
 
 <table>
@@ -55,11 +55,11 @@ config. Click an image to jump to its documentation, or open it in 3D.
   </tr>
   <tr>
     <td align="center" colspan="2">
-      <a href="#graph"><img src="https://raw.githubusercontent.com/ShyneChikwapulo/Starforge/examples/graph.webp" alt="An animated isometric bar graph of a year of GitHub activity: one bar per day, taller and greener on busier days, with month and weekday labels and a flag on the busiest day" width="640" /></a>
+      <a href="#info-cards"><img src="https://raw.githubusercontent.com/ShyneChikwapulo/Starforge/examples/graph-card.svg" alt="An isometric bar graph of a year of GitHub activity: one bar for every day, taller and brighter on busier days, with month and weekday names, a height ruler and a flag on the busiest day" width="640" /></a>
       <br />
-      <b><a href="#graph">Contribution graph</a></b> · <a href="https://shynechikwapulo.github.io/Starforge/?preset=graph">explore in 3D</a>
+      <b><a href="#info-cards">Contribution graph</a></b>
       <br />
-      Your year as an isometric skyline: a bar for every day, and a flag on your busiest one
+      Your year as an isometric skyline that grows once when it loads, then stands still
     </td>
   </tr>
   <tr>
@@ -134,13 +134,12 @@ presets and your own character.
 Choose one with `"preset"` in `starforge.config.json`. The interactive viewer has a switch between
 all of them and morphs one into another (`?preset=tunnel` opens it directly).
 
-| Preset   | Default size | Best for                                                                   |
-| -------- | ------------ | -------------------------------------------------------------------------- |
-| `galaxy` | 800 × 400    | An at-a-glance overview of languages, repositories and the year            |
-| `tunnel` | 800 × 400    | Seeing how your activity and projects unfold over time                     |
-| `tree`   | 720 × 720    | A friendly picture of the year, with a leaf for every contribution         |
-| `atom`   | 720 × 720    | Showing off the languages you use, with their logos                        |
-| `graph`  | 960 × 480    | Your year as a skyline of bars, with the months and your busiest day named |
+| Preset   | Default size | Best for                                                           |
+| -------- | ------------ | ------------------------------------------------------------------ |
+| `galaxy` | 800 × 400    | An at-a-glance overview of languages, repositories and the year    |
+| `tunnel` | 800 × 400    | Seeing how your activity and projects unfold over time             |
+| `tree`   | 720 × 720    | A friendly picture of the year, with a leaf for every contribution |
+| `atom`   | 720 × 720    | Showing off the languages you use, with their logos                |
 
 ### Galaxy
 
@@ -233,38 +232,6 @@ A few things worth knowing:
 - In the interactive viewer each ball turns to face you, and hovering one shows the language and
   its share of your code.
 
-### Graph
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/ShyneChikwapulo/Starforge/examples/graph.webp" alt="An animated isometric bar graph built from sample GitHub activity" width="640" />
-  <br />
-  <img src="https://raw.githubusercontent.com/ShyneChikwapulo/Starforge/examples/graph-legend.svg" alt="Legend for the graph: a bar is a day, its height is the logarithm of its contributions, its colour how busy it was among your active days" width="640" />
-</p>
-
-```json
-{ "username": "your-github-login", "preset": "graph" }
-```
-
-| Element                   | Data it encodes                                                                                                                                                                     |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Bars                      | One per day of the last year, laid out like GitHub's own graph: a week to a column, the oldest week at the left, a weekday to a row with Sunday furthest from the camera            |
-| Height of a bar           | The logarithm of that day's contributions against your busiest day, so one huge day does not flatten the rest. Every active day gets at least a small height so that it can be seen |
-| Colour of a bar           | How busy the day was among your active days: the quartiles of your busy days, the same steps as the heatmap card. A year where every active day is alike is all one colour          |
-| Flat tiles                | Days with no activity                                                                                                                                                               |
-| Month and weekday names   | A month's name stands under the front edge at the week it starts (a month too close to the next one gets none); MON, WED and FRI stand level with their rows                        |
-| Pole and flag             | Your busiest day, with its date and its real count. If several days tie, the latest one                                                                                             |
-| Floor and the camera sway | Decoration only                                                                                                                                                                     |
-
-A few things worth knowing:
-
-- Height is a logarithm, not a straight proportion, which is why a day with 3 contributions is
-  still visible next to a day with 300. The count on the flag is the real number.
-- The floor, the bars and the lettering are solid, lit 3D shapes, like the tree's wood. The
-  points that sit above each bar give off no light: they are there so that hovering a day in the
-  viewer tells you its date and count.
-- The camera looks from about 35 degrees above and 30 degrees round, which is close to isometric
-  (true isometric is 45 degrees round) and lets a 53-week board lie across a wide frame.
-
 ## Where the images live
 
 The animation changes every day, and committing a new binary daily would bloat your repository
@@ -315,7 +282,7 @@ anywhere else. Optional parameters:
 | `repo=owner/name`                 | none                 | Repository containing `starforge/metrics.json`      |
 | `user=login`                      | none                 | Shortcut for `repo=login/login` (your profile repo) |
 | `branch=name`                     | `main`               | Branch to read the metrics from                     |
-| `preset=name`                     | `galaxy`             | `galaxy`, `tunnel`, `tree`, `atom` or `graph`       |
+| `preset=name`                     | `galaxy`             | `galaxy`, `tunnel`, `tree` or `atom`                |
 | `particles=n`                     | `12000`              | Point count (1,000 to 60,000)                       |
 | `seed=n`                          | `1`                  | Changes the scattered dust, not your data           |
 | `bloom`, `exposure`, `brightness` | `0.35`, `1.2`, `0.9` | Lighting                                            |
@@ -329,7 +296,7 @@ All keys except `username` are optional.
 | Key               | Default                                           | Meaning                                                                                                                                               |
 | ----------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `username`        | required                                          | GitHub login to visualise                                                                                                                             |
-| `preset`          | `"galaxy"`                                        | `"galaxy"`, `"tunnel"`, `"tree"`, `"atom"` or `"graph"`. Output files are named after it, for example `atom.webp`                                     |
+| `preset`          | `"galaxy"`                                        | `"galaxy"`, `"tunnel"`, `"tree"` or `"atom"`. Output files are named after it, for example `atom.webp`                                                |
 | `outputDir`       | `"starforge"`                                     | Where files are written                                                                                                                               |
 | `format`          | `"webp"`                                          | `"webp"` (small, lossy) or `"apng"` (lossless, large)                                                                                                 |
 | `width`, `height` | the preset's own size                             | Pixel size: width 32 to 1600, height 32 to 1000                                                                                                       |
@@ -470,7 +437,7 @@ full width:
 
 A few things worth knowing:
 
-- Wide presets (galaxy, tunnel and graph) put the animation across the card with the legend under
+- Wide presets (galaxy and tunnel) put the animation across the card with the legend under
   it. Square presets (tree and atom) put a legend panel beside it. The layout follows the shape of
   the animation.
 - Every card is 1200 units wide and as tall as its content, rounded up to a multiple of 60, so
@@ -551,6 +518,8 @@ clock, so a page full of lively pieces adds up. `motion` trades movement for cos
 
 `prefers-reduced-motion` is honoured in every mode.
 
+One exception to "the rest of the page is still": the [contribution graph](#info-cards) grows once when it loads, in `"full"` and `"calm"`, and then stands still, so it costs nothing afterwards. `"still"` draws it finished. Its growth is SVG animation, which `prefers-reduced-motion` does not switch off, so use `"still"` if that matters to you.
+
 Measured on a page of seven pieces (a hero, a divider, four info cards and a footer), in Chrome on a
 Mac with a GPU, Chrome's own task manager showed about 20 to 25 percent of a core for `"full"`, 3 to 4
 percent for `"calm"` and close to nothing for `"still"`. Without GPU rasterisation the gap is far
@@ -560,7 +529,7 @@ page in your browser's task manager.
 
 ## Info cards
 
-Plain cards made of numbers, bars and grids: no 3D and no animation, just your data laid out to be read at a glance. Each one is drawn in a frame like the preset cards, with headline chips on the title bar and a legend underneath that says what the numbers are and where they come from.
+Plain cards made of numbers, bars and grids: no 3D scenes and nothing that loops, just your data laid out to be read at a glance. Each one is drawn in a frame like the preset cards, with headline chips on the title bar and a legend underneath that says what the numbers are and where they come from.
 
 ```json
 { "username": "your-github-login", "infoCards": ["languages", "heatmap", "opensource", "rhythm"] }
@@ -574,6 +543,8 @@ Plain cards made of numbers, bars and grids: no 3D and no animation, just your d
 
 <img src="https://raw.githubusercontent.com/ShyneChikwapulo/Starforge/examples/rhythm-card.svg" alt="The rhythm info card, built from sample GitHub activity" width="100%" />
 
+<img src="https://raw.githubusercontent.com/ShyneChikwapulo/Starforge/examples/graph-card.svg" alt="The contribution graph info card, built from sample GitHub activity" width="100%" />
+
 The Action publishes `<id>-card.svg` (for example `languages-card.svg`) next to the other images. Embed each one full width:
 
 ```html
@@ -584,12 +555,13 @@ The Action publishes `<id>-card.svg` (for example `languages-card.svg`) next to 
 />
 ```
 
-| Card         | Chips                                      | What it shows                                                                                                                                                                      |
-| ------------ | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `languages`  | Number of languages, total size of code    | Share of code as one stacked bar, then the largest ten languages with their size, the number of repositories and their share; the rest are summed                                  |
-| `heatmap`    | Contributions, active days, longest streak | One cell per day of the last 12 months, a column per week, in the skin's colours                                                                                                   |
-| `opensource` | Merged all time, merge rate, reviews       | Pull requests you opened and had merged in the last 12 months, the merge rate, and up to six projects you do not own that you have had pull requests merged into, with their stars |
-| `rhythm`     | Busiest weekday, peak month                | Your contributions summed by weekday and by month over the last 12 months, as two bar charts; the first and last month are partial and drawn with a dashed outline                 |
+| Card         | Chips                                      | What it shows                                                                                                                                                                                    |
+| ------------ | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `languages`  | Number of languages, total size of code    | Share of code as one stacked bar, then the largest ten languages with their size, the number of repositories and their share; the rest are summed                                                |
+| `heatmap`    | Contributions, active days, longest streak | One cell per day of the last 12 months, a column per week, in the skin's colours                                                                                                                 |
+| `opensource` | Merged all time, merge rate, reviews       | Pull requests you opened and had merged in the last 12 months, the merge rate, and up to six projects you do not own that you have had pull requests merged into, with their stars               |
+| `rhythm`     | Busiest weekday, peak month                | Your contributions summed by weekday and by month over the last 12 months, as two bar charts; the first and last month are partial and drawn with a dashed outline                               |
+| `graph`      | Contributions, active days, busiest day    | One isometric bar for every day of the last 12 months, laid out like the heatmap (a column per week, the oldest at the top left), with a height ruler, month names and a flag on the busiest day |
 
 Each legend states its own rules, so the numbers are never a mystery:
 
@@ -597,13 +569,14 @@ Each legend states its own rules, so the numbers are never a mystery:
 - **Heatmap** counts commits, pull requests, issues and reviews, as your GitHub profile shows them. The colour steps are quartiles of your own busy days, so they show how a day compares with your other days, not a raw count.
 - **Open source** counts the pull requests you opened in the last 12 months and how many of those are merged, so one that is still open counts against the merge rate. The list shows repositories you do not own, most stars first, taken from your 100 most recently updated merged pull requests, and its bars use a log scale. The reviews chip appears only when you have reviews, counted as your profile shows them.
 - **Rhythm** sums the same daily counts as the heatmap by weekday and by calendar month. These are totals, not averages, and each chart has its own scale. The first and last month are partial and drawn with a dashed outline.
+- **Graph** draws the same days as the heatmap as bars in a 30 degree isometric view. A bar's height is the logarithm of that day's contributions against your busiest day, so one huge day does not flatten the rest, and every active day gets at least a small bar; the ruler in the corner shows the scale. Colour uses the heatmap's quartile steps. The flag marks your busiest day with its date and its real count (the latest one if several tie), and months in the first two weeks get no name so that the weekday names have the corner to themselves. The bars grow once when the image loads, in a wave from the oldest week, and then stand still; with `motion` set to `"still"` the graph is drawn finished.
 
 A few things worth knowing:
 
 - Info cards take the `skin` like every other card. In the default skin the heatmap uses GitHub's greens.
 - Every card is 1200 units wide and as tall as its content, rounded up to a multiple of 60, so cards shown at full width line up and stack neatly.
 - Names are set in capitals, and characters the baked font does not have are dropped.
-- As with the other cards, the text is vector outlines and the only motion is the pulsing edge, which a viewer that prefers reduced motion sees still.
+- As with the other cards, the text is vector outlines and the motion is the pulsing edge, which a viewer that prefers reduced motion sees still. The graph also grows once when it loads (see [Motion](#motion)).
 
 ## Page theme
 
@@ -619,7 +592,6 @@ joins the next without a seam, so a README made of them reads as a single HUD. T
 
 <img align="top" src="https://raw.githubusercontent.com/ShyneChikwapulo/Starforge/examples/page-divider.svg" width="100%" /><br>
 <img align="top" src="https://raw.githubusercontent.com/ShyneChikwapulo/Starforge/examples/tree-page.svg" width="100%" /><br>
-<img align="top" src="https://raw.githubusercontent.com/ShyneChikwapulo/Starforge/examples/graph-page.svg" width="100%" /><br>
 <img align="top" src="https://raw.githubusercontent.com/ShyneChikwapulo/Starforge/examples/page-footer.svg" width="100%" />
 
 ```json
