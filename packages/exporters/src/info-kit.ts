@@ -1,5 +1,6 @@
 import type { Metrics } from '@starforge/github-data';
 import { measureCardText, type DrawTextStyle } from './card-text';
+import type { MotionMode } from './motion';
 import type { Skin } from './skin';
 
 /**
@@ -7,7 +8,7 @@ import type { Skin } from './skin';
  * that are drawn in a frame of their own and in any skin.
  */
 
-export const INFO_CARD_IDS = ['languages', 'heatmap', 'opensource', 'rhythm'] as const;
+export const INFO_CARD_IDS = ['languages', 'heatmap', 'opensource', 'rhythm', 'graph'] as const;
 export type InfoCardId = (typeof INFO_CARD_IDS)[number];
 
 export const PAD = 48;
@@ -34,6 +35,8 @@ export interface InfoCtx {
   edge(opacity: number): string;
   /** Fill attributes of an empty bar or cell at `opacity`, in the skin's way. */
   track(opacity: number): string;
+  /** How much the card may move. Only the graph does, once, unless this is "still". */
+  motion: MotionMode;
 }
 
 export interface InfoCardDef {
