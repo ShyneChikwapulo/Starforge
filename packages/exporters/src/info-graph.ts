@@ -9,8 +9,8 @@ const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', '
 const TAN = Math.tan(Math.PI / 6);
 /** The space between neighbouring squares, in pixels. */
 const GAP = 2;
-const LEFT_ROOM = 64;
-const RIGHT_ROOM = 16;
+const LEFT_ROOM = 24;
+const RIGHT_ROOM = 56;
 /** Room above the tallest bar for the flag. */
 const FLAG_ROOM = 44;
 /** The tallest and the shortest bar, in pitches (the distance between neighbouring squares). */
@@ -214,9 +214,10 @@ export const graphCard: InfoCardDef = {
       parts.push(`<g transform="translate(${r(c.x)} ${r(c.y + ht)})">${inner}</g>`);
     }
 
-    // Month names beside the front edge, and the weekday names at the old end.
+    // Month names beside the front edge, and the weekday names beside the newest week, where no
+    // bar can hide them.
     for (const { col, month } of months) {
-      // The first two weeks belong to the weekday names.
+      // A name in the first two weeks would hang outside the card's margin.
       if (col < 2) continue;
       const c = centerOf(grid, col, 6);
       parts.push(
@@ -229,14 +230,9 @@ export const graphCard: InfoCardDef = {
       );
     }
     ['MON', 'WED', 'FRI'].forEach((name, i) => {
-      const c = centerOf(grid, 0, 1 + 2 * i);
+      const c = centerOf(grid, Math.max(0, columns - 1), 1 + 2 * i);
       parts.push(
-        text(c.x - half - 10, c.y + 4, name, {
-          size: 11,
-          fill: colors.muted,
-          spacing: 2,
-          anchor: 'end',
-        }),
+        text(c.x + half + 20, c.y + 4, name, { size: 11, fill: colors.muted, spacing: 2 }),
       );
     });
 
