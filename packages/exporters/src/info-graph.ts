@@ -76,6 +76,30 @@ export function flagLabel(cell: HeatCell): string {
   return `${MONTHS[Number(cell.date.slice(5, 7)) - 1]} ${Number(cell.date.slice(8, 10))}: ${cell.count}`;
 }
 
+/**
+ * The baseline of the flag's label, in pixels. The label must stand above every bar that reaches
+ * into the span it covers, the peak's own included, or it would be drawn over them and be hard to
+ * read; `floor` stops it leaving the card.
+ */
+export function flagBaseline(
+  grid: IsoGrid,
+  cells: readonly HeatCell[],
+  max: number,
+  peak: HeatCell,
+  span: { start: number; end: number },
+  floor: number,
+): number {
+  const ht = grid.half * TAN;
+  let ceiling = Infinity;
+  for (const cell of [peak, ...cells]) {
+    if (cell.count <= 0) continue;
+    const c = centerOf(grid, cell.col, cell.row);
+    if (c.x + grid.half < span.start || c.x - grid.half > span.end) continue;
+    ceiling = Math.min(ceiling, c.y - ht - barPixels(cell.count, max, grid.pitch));
+  }
+  return Math.max(floor, ceiling - 16);
+}
+
 function rgbOf(hex: string): number[] {
   const h = normalizeHex(hex) ?? '#000000';
   return [1, 3, 5].map((at) => parseInt(h.slice(at, at + 2), 16));
@@ -236,7 +260,8 @@ export const graphCard: InfoCardDef = {
       );
     });
 
-    // The flag on the busiest day, which appears once the bars have grown.
+    // The flag on the busiest day, which appears once the bars have grown. It stands above every
+    // bar its label would otherwise be drawn over, with a pole as long as that takes.
     const peak = peakOf(cells);
     if (peak) {
       const c = centerOf(grid, peak.col, peak.row);
@@ -245,9 +270,11 @@ export const graphCard: InfoCardDef = {
       const label = flagLabel(peak);
       const wide = measureCardText(label, 14, 1);
       const right = c.x + 8 + wide <= PAD + CONTENT;
+      const start = right ? c.x + 8 : c.x - 8 - wide;
+      const baseline = flagBaseline(grid, cells, max, peak, { start, end: start + wide }, top + 14);
       const flagParts =
-        `<line x1="${r(c.x)}" y1="${r(topY)}" x2="${r(c.x)}" y2="${r(topY - 26)}" stroke="${flag}" stroke-width="2"/>` +
-        text(right ? c.x + 8 : c.x - 8, topY - 22, label, {
+        `<line x1="${r(c.x)}" y1="${r(topY)}" x2="${r(c.x)}" y2="${r(baseline + 4)}" stroke="${flag}" stroke-width="2"/>` +
+        text(right ? c.x + 8 : c.x - 8, baseline, label, {
           size: 14,
           fill: flag,
           spacing: 1,

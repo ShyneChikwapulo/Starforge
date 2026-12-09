@@ -5,6 +5,7 @@ import {
   barPixels,
   centerOf,
   drawOrder,
+  flagBaseline,
   flagLabel,
   mixHex,
   peakOf,
@@ -155,5 +156,28 @@ describe('the graph card', () => {
     const svg = renderInfoCardSvg(empty, { card: 'graph' });
     expect(polygons(svg)).toBe(0);
     expect(svg).toContain('<svg');
+  });
+});
+
+describe('flagBaseline', () => {
+  const near: IsoGrid = { pitch: 17, half: 15, ox: 300, oy: 200 };
+  const peak = { col: 10, row: 3, level: 4, date: '2026-10-12', count: 100 };
+  const span = { start: 427, end: 507 };
+  const alone = flagBaseline(near, [peak], 100, peak, span, 0);
+
+  it('stands above the peak bar itself', () => {
+    const c = centerOf(near, peak.col, peak.row);
+    expect(alone).toBeLessThan(c.y - barPixels(100, 100, 17));
+  });
+
+  it('is lifted by a tall bar behind the label, and not by one beside it', () => {
+    const behind = { col: 8, row: 0, level: 4, date: '2026-10-10', count: 100 };
+    const beside = { col: 30, row: 0, level: 4, date: '2026-11-01', count: 100 };
+    expect(flagBaseline(near, [peak, behind], 100, peak, span, 0)).toBeLessThan(alone);
+    expect(flagBaseline(near, [peak, beside], 100, peak, span, 0)).toBe(alone);
+  });
+
+  it('never leaves the card', () => {
+    expect(flagBaseline(near, [peak], 100, peak, span, 9999)).toBe(9999);
   });
 });
