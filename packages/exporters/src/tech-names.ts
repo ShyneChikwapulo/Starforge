@@ -1,0 +1,153 @@
+/**
+ * The technologies Starforge has a logo for: the Devicon folder, the name shown under the logo,
+ * and other names people write for it. Logos come from Devicon (MIT); see tech-icons-data.ts.
+ */
+export const TECH_NAMES: readonly (readonly [
+  folder: string,
+  label: string,
+  ...aliases: string[],
+])[] = [
+  ['python', 'Python'],
+  ['javascript', 'JavaScript', 'js'],
+  ['typescript', 'TypeScript', 'ts'],
+  ['java', 'Java'],
+  ['cplusplus', 'C++', 'cpp'],
+  ['c', 'C'],
+  ['csharp', 'C#'],
+  ['go', 'Go', 'golang'],
+  ['rust', 'Rust'],
+  ['ruby', 'Ruby'],
+  ['php', 'PHP'],
+  ['swift', 'Swift'],
+  ['kotlin', 'Kotlin'],
+  ['html5', 'HTML', 'html5'],
+  ['css3', 'CSS', 'css3'],
+  ['bash', 'Bash', 'shell', 'sh'],
+  ['dart', 'Dart'],
+  ['scala', 'Scala'],
+  ['lua', 'Lua'],
+  ['r', 'R'],
+  ['perl', 'Perl'],
+  ['haskell', 'Haskell'],
+  ['elixir', 'Elixir'],
+  ['clojure', 'Clojure'],
+  ['fsharp', 'F#'],
+  ['powershell', 'PowerShell'],
+  ['sass', 'Sass', 'scss'],
+  ['solidity', 'Solidity'],
+  ['julia', 'Julia'],
+  ['zig', 'Zig'],
+  ['markdown', 'Markdown'],
+  ['latex', 'LaTeX', 'tex'],
+  ['dotnetcore', '.NET', 'dotnet', 'net', 'dotnetcore', 'aspnet', 'asp.net'],
+  ['blazor', 'Blazor'],
+  ['react', 'React', 'reactjs'],
+  ['angular', 'Angular'],
+  ['vuejs', 'Vue', 'vue.js', 'vuejs'],
+  ['svelte', 'Svelte'],
+  ['nextjs', 'Next.js', 'next'],
+  ['nodejs', 'Node.js', 'node'],
+  ['express', 'Express'],
+  ['django', 'Django'],
+  ['flask', 'Flask'],
+  ['fastapi', 'FastAPI'],
+  ['spring', 'Spring'],
+  ['laravel', 'Laravel'],
+  ['rails', 'Rails', 'ruby on rails'],
+  ['flutter', 'Flutter'],
+  ['tailwindcss', 'Tailwind CSS', 'tailwind'],
+  ['bootstrap', 'Bootstrap'],
+  ['jquery', 'jQuery'],
+  ['redux', 'Redux'],
+  ['graphql', 'GraphQL'],
+  ['tensorflow', 'TensorFlow'],
+  ['pytorch', 'PyTorch'],
+  ['numpy', 'NumPy'],
+  ['pandas', 'pandas'],
+  ['opencv', 'OpenCV'],
+  ['threejs', 'Three.js', 'three'],
+  ['vitejs', 'Vite'],
+  ['webpack', 'webpack'],
+  ['jest', 'Jest'],
+  ['selenium', 'Selenium'],
+  ['jupyter', 'Jupyter'],
+  ['postgresql', 'PostgreSQL', 'postgres'],
+  ['mysql', 'MySQL'],
+  ['mongodb', 'MongoDB', 'mongo'],
+  ['redis', 'Redis'],
+  ['sqlite', 'SQLite'],
+  ['microsoftsqlserver', 'SQL Server', 'mssql', 'sqlserver', 'microsoft sql server'],
+  ['firebase', 'Firebase'],
+  ['supabase', 'Supabase'],
+  ['git', 'Git'],
+  ['github', 'GitHub'],
+  ['gitlab', 'GitLab'],
+  ['docker', 'Docker'],
+  ['kubernetes', 'Kubernetes', 'k8s'],
+  ['linux', 'Linux'],
+  ['ubuntu', 'Ubuntu'],
+  ['vscode', 'VS Code', 'vscode', 'visual studio code'],
+  ['visualstudio', 'Visual Studio'],
+  ['intellij', 'IntelliJ'],
+  ['pycharm', 'PyCharm'],
+  ['androidstudio', 'Android Studio'],
+  ['xcode', 'Xcode'],
+  ['figma', 'Figma'],
+  ['postman', 'Postman'],
+  ['npm', 'npm'],
+  ['yarn', 'Yarn'],
+  ['pnpm', 'pnpm'],
+  ['nginx', 'Nginx'],
+  ['apache', 'Apache'],
+  ['terraform', 'Terraform'],
+  ['ansible', 'Ansible'],
+  ['githubactions', 'GitHub Actions'],
+  ['jenkins', 'Jenkins'],
+  ['azure', 'Azure'],
+  ['amazonwebservices', 'AWS', 'amazon web services'],
+  ['googlecloud', 'Google Cloud', 'gcp'],
+  ['heroku', 'Heroku'],
+  ['vercel', 'Vercel'],
+  ['netlify', 'Netlify'],
+  ['cloudflare', 'Cloudflare'],
+  ['blender', 'Blender'],
+  ['unity', 'Unity'],
+  ['unrealengine', 'Unreal Engine', 'unreal'],
+  ['godot', 'Godot'],
+  ['arduino', 'Arduino'],
+  ['raspberrypi', 'Raspberry Pi'],
+  ['android', 'Android'],
+  ['apple', 'Apple'],
+  ['windows8', 'Windows'],
+  ['wordpress', 'WordPress'],
+  ['linkedin', 'LinkedIn'],
+  ['twitter', 'Twitter', 'x'],
+  ['facebook', 'Facebook'],
+  ['slack', 'Slack'],
+  ['stackoverflow', 'Stack Overflow'],
+  ['codepen', 'CodePen'],
+  ['behance', 'Behance'],
+];
+
+/** A name reduced to what identifies it: lower case, letters, digits, # and +. */
+export function techKey(name: string): string {
+  return name.toLowerCase().replace(/[^a-z0-9#+]/g, '');
+}
+
+const byKey = new Map<string, string>();
+for (const [folder, label, ...aliases] of TECH_NAMES) {
+  for (const name of [folder, label, ...aliases]) {
+    const key = techKey(name);
+    if (key && !byKey.has(key)) byKey.set(key, folder);
+  }
+}
+
+/** The Devicon folder for a name people write ("C#", ".NET", "node.js"), if there is one. */
+export function findTechFolder(name: string): string | undefined {
+  return byKey.get(techKey(name));
+}
+
+/** The name shown under a folder's logo. */
+export function techLabel(folder: string): string {
+  return TECH_NAMES.find((row) => row[0] === folder)?.[1] ?? folder;
+}
