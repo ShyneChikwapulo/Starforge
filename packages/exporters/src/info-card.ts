@@ -10,18 +10,21 @@ import {
   PAD,
   clean,
   wrap,
+  type CardContent,
   type InfoCardDef,
   type InfoCardId,
   type InfoCtx,
   type InfoTextStyle,
+  type TechGroup,
 } from './info-kit';
 import { languagesCard } from './info-languages';
 import { avoidWidow } from './info-legend';
 import { openSourceCard } from './info-opensource';
 import { rhythmCard } from './info-rhythm';
+import { techCard } from './info-tech';
 import { chipStyle, edgeAttrs, resolveSkin, trackAttrs, type Skin, type SkinName } from './skin';
 
-export { INFO_CARD_IDS, type InfoCardId };
+export { INFO_CARD_IDS, type CardContent, type InfoCardId, type TechGroup };
 
 /**
  * Info cards: plain cards made of numbers, bars and grids, with no animation. Each is drawn in a
@@ -40,6 +43,7 @@ const CARDS: Record<InfoCardId, InfoCardDef> = {
   opensource: openSourceCard,
   rhythm: rhythmCard,
   graph: graphCard,
+  tech: techCard,
 };
 
 export interface InfoCardOptions {
@@ -59,6 +63,8 @@ export interface InfoCardOptions {
    * anything in it moves, so lively pieces are costly; see the README.
    */
   motion?: MotionMode;
+  /** What you supplied for the cards that show it, such as the tech stack. */
+  content?: CardContent;
 }
 
 /**
@@ -98,6 +104,7 @@ export function renderInfoCardSvg(metrics: Metrics, options: InfoCardOptions): s
   const login = metrics.user.login;
   const date = metrics.generatedAt.slice(0, 10);
 
+  const content = options.content ?? {};
   const glyphs = new GlyphSet();
   const text = (x: number, y: number, content: string, style: InfoTextStyle): string =>
     drawText(glyphs, x, y, content, { ...style, fill: style.fill ?? WHITE });
@@ -119,6 +126,7 @@ export function renderInfoCardSvg(metrics: Metrics, options: InfoCardOptions): s
     edge,
     track,
     motion: options.motion ?? 'full',
+    content,
   };
 
   const parts: string[] = [];
@@ -139,7 +147,7 @@ export function renderInfoCardSvg(metrics: Metrics, options: InfoCardOptions): s
     }),
     text(PAD + 42, 112, def.subtitle(metrics), { size: 14, fill: MUTED, spacing: 4 }),
   );
-  const chips = def.chips(metrics).slice(0, 3).map(clean);
+  const chips = def.chips(metrics, content).slice(0, 3).map(clean);
   const chipWidths = chips.map((chip) => Math.ceil(measureCardText(chip, 15, 1)) + 30);
   let chipX =
     PAD +
@@ -170,7 +178,7 @@ export function renderInfoCardSvg(metrics: Metrics, options: InfoCardOptions): s
   );
   const legendY = ruleY + 28;
   const lines = avoidWidow(
-    wrap(clean(def.legend(metrics)), 13, 1, CONTENT - 240),
+    wrap(clean(def.legend(metrics, content)), 13, 1, CONTENT - 240),
     13,
     1,
     CONTENT - 240,

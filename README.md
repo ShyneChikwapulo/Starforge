@@ -293,33 +293,34 @@ With no `repo` or `user` it shows sample data.
 
 All keys except `username` are optional.
 
-| Key               | Default                                           | Meaning                                                                                                                                               |
-| ----------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `username`        | required                                          | GitHub login to visualise                                                                                                                             |
-| `preset`          | `"galaxy"`                                        | `"galaxy"`, `"tunnel"`, `"tree"` or `"atom"`. Output files are named after it, for example `atom.webp`                                                |
-| `outputDir`       | `"starforge"`                                     | Where files are written                                                                                                                               |
-| `format`          | `"webp"`                                          | `"webp"` (small, lossy) or `"apng"` (lossless, large)                                                                                                 |
-| `width`, `height` | the preset's own size                             | Pixel size: width 32 to 1600, height 32 to 1000                                                                                                       |
-| `frames`, `fps`   | `60`, `15`                                        | Loop length (2 to 240 frames) and speed (1 to 60)                                                                                                     |
-| `quality`         | `80`                                              | Lossy WebP quality, 0 to 100                                                                                                                          |
-| `bloom`           | `0.9`                                             | Glow strength, 0 to 3; `0` turns it off. Solid parts (the tree's wood, the atom's balls) never glow                                                   |
-| `seed`            | `1`                                               | Changes the scattered dust, not your data                                                                                                             |
-| `legend`          | `true`                                            | Also write `<preset>-legend.svg`, a caption strip that spells out the data                                                                            |
-| `card`            | `false`                                           | Also write `card.svg`, a neon HUD profile card (see [Profile card](#profile-card))                                                                    |
-| `theme`           | `"dark"`                                          | `"dark"`, `"light"` or `"both"`. `both` also writes a second set named with `-light`, drawn for white pages                                           |
-| `background`      | navy for a plain `dark` run, `"github"` otherwise | `"github"`, `"transparent"`, or a page colour such as `"#0d1117"` (see [Light and dark pages](#light-and-dark-pages))                                 |
-| `hero`            | `false`                                           | Also write `hero.svg`, a large neon HUD banner and profile card (see [Hero card](#hero-card))                                                         |
-| `heroCharacter`   | none                                              | A folder with `sprite.webp` and `meta.json`: the hero card's animated character                                                                       |
-| `presetCard`      | `false`                                           | Also write `<preset>-card.svg`, the animation inside a neon HUD card (see [Preset cards](#preset-cards))                                              |
-| `page`            | `false`                                           | Draw the hero and preset cards as pieces of one stacked page, and also write `footer.svg` (see [Page theme](#page-theme))                             |
-| `divider`         | none                                              | With `page`: also write `divider.svg`, a section heading with this title                                                                              |
-| `presets`         | none                                              | Several presets in one run, such as `["galaxy", "tree"]`; takes the place of `preset` (see [Several presets](#several-presets))                       |
-| `skin`            | `"cyberpunk"`                                     | The look of every card: `"cyberpunk"` or `"default"` (see [Skins](#skins))                                                                            |
-| `skinAccent`      | none                                              | The accent colour of the `"default"` skin, as `"#rrggbb"` or `"#rgb"`; the other skins keep their own colours (see [Skins](#skins))                   |
-| `motion`          | `"full"`                                          | How much the cards move: `"full"`, `"calm"` or `"still"` (see [Motion](#motion))                                                                      |
-| `blend`           | `false`                                           | Draw with no ground, border, rails or frame, so the cards melt into any README; with `theme` `"both"` also write `-light` twins (see [Blend](#blend)) |
-| `infoCards`       | none                                              | Info cards to draw, such as `["languages", "heatmap"]`; each is written as `<id>-card.svg` (see [Info cards](#info-cards))                            |
-| `saveMetrics`     | `true`                                            | Also write a `metrics.json` snapshot                                                                                                                  |
+| Key               | Default                                           | Meaning                                                                                                                                                   |
+| ----------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `username`        | required                                          | GitHub login to visualise                                                                                                                                 |
+| `preset`          | `"galaxy"`                                        | `"galaxy"`, `"tunnel"`, `"tree"` or `"atom"`. Output files are named after it, for example `atom.webp`                                                    |
+| `outputDir`       | `"starforge"`                                     | Where files are written                                                                                                                                   |
+| `format`          | `"webp"`                                          | `"webp"` (small, lossy) or `"apng"` (lossless, large)                                                                                                     |
+| `width`, `height` | the preset's own size                             | Pixel size: width 32 to 1600, height 32 to 1000                                                                                                           |
+| `frames`, `fps`   | `60`, `15`                                        | Loop length (2 to 240 frames) and speed (1 to 60)                                                                                                         |
+| `quality`         | `80`                                              | Lossy WebP quality, 0 to 100                                                                                                                              |
+| `bloom`           | `0.9`                                             | Glow strength, 0 to 3; `0` turns it off. Solid parts (the tree's wood, the atom's balls) never glow                                                       |
+| `seed`            | `1`                                               | Changes the scattered dust, not your data                                                                                                                 |
+| `legend`          | `true`                                            | Also write `<preset>-legend.svg`, a caption strip that spells out the data                                                                                |
+| `card`            | `false`                                           | Also write `card.svg`, a neon HUD profile card (see [Profile card](#profile-card))                                                                        |
+| `theme`           | `"dark"`                                          | `"dark"`, `"light"` or `"both"`. `both` also writes a second set named with `-light`, drawn for white pages                                               |
+| `background`      | navy for a plain `dark` run, `"github"` otherwise | `"github"`, `"transparent"`, or a page colour such as `"#0d1117"` (see [Light and dark pages](#light-and-dark-pages))                                     |
+| `hero`            | `false`                                           | Also write `hero.svg`, a large neon HUD banner and profile card (see [Hero card](#hero-card))                                                             |
+| `heroCharacter`   | none                                              | A folder with `sprite.webp` and `meta.json`: the hero card's animated character                                                                           |
+| `presetCard`      | `false`                                           | Also write `<preset>-card.svg`, the animation inside a neon HUD card (see [Preset cards](#preset-cards))                                                  |
+| `page`            | `false`                                           | Draw the hero and preset cards as pieces of one stacked page, and also write `footer.svg` (see [Page theme](#page-theme))                                 |
+| `divider`         | none                                              | With `page`: also write `divider.svg`, a section heading with this title                                                                                  |
+| `presets`         | none                                              | Several presets in one run, such as `["galaxy", "tree"]`; takes the place of `preset` (see [Several presets](#several-presets))                           |
+| `skin`            | `"cyberpunk"`                                     | The look of every card: `"cyberpunk"` or `"default"` (see [Skins](#skins))                                                                                |
+| `skinAccent`      | none                                              | The accent colour of the `"default"` skin, as `"#rrggbb"` or `"#rgb"`; the other skins keep their own colours (see [Skins](#skins))                       |
+| `motion`          | `"full"`                                          | How much the cards move: `"full"`, `"calm"` or `"still"` (see [Motion](#motion))                                                                          |
+| `blend`           | `false`                                           | Draw with no ground, border, rails or frame, so the cards melt into any README; with `theme` `"both"` also write `-light` twins (see [Blend](#blend))     |
+| `infoCards`       | none                                              | Info cards to draw, such as `["languages", "heatmap"]`; each is written as `<id>-card.svg` (see [Info cards](#info-cards))                                |
+| `techStack`       | none                                              | The technologies for the `"tech"` card: a list of names, or named groups of names (see [Info cards](#info-cards)). Required when `infoCards` has `"tech"` |
+| `saveMetrics`     | `true`                                            | Also write a `metrics.json` snapshot                                                                                                                      |
 
 Smaller files are mostly a matter of size and length: the previews in the [gallery](#gallery) are
 480 pixels wide, 48 frames at 16 fps, quality 70.
@@ -545,6 +546,8 @@ Plain cards made of numbers, bars and grids: no 3D scenes and nothing that loops
 
 <img src="https://raw.githubusercontent.com/ShyneChikwapulo/Starforge/examples/graph-card.svg" alt="The contribution graph info card, built from sample GitHub activity" width="100%" />
 
+<img src="https://raw.githubusercontent.com/ShyneChikwapulo/Starforge/examples/tech-card.svg" alt="The tech stack info card, with logos for the technologies listed in the config" width="100%" />
+
 The Action publishes `<id>-card.svg` (for example `languages-card.svg`) next to the other images. Embed each one full width:
 
 ```html
@@ -555,13 +558,14 @@ The Action publishes `<id>-card.svg` (for example `languages-card.svg`) next to 
 />
 ```
 
-| Card         | Chips                                      | What it shows                                                                                                                                                                                    |
-| ------------ | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `languages`  | Number of languages, total size of code    | Share of code as one stacked bar, then the largest ten languages with their size, the number of repositories and their share; the rest are summed                                                |
-| `heatmap`    | Contributions, active days, longest streak | One cell per day of the last 12 months, a column per week, in the skin's colours                                                                                                                 |
-| `opensource` | Merged all time, merge rate, reviews       | Pull requests you opened and had merged in the last 12 months, the merge rate, and up to six projects you do not own that you have had pull requests merged into, with their stars               |
-| `rhythm`     | Busiest weekday, peak month                | Your contributions summed by weekday and by month over the last 12 months, as two bar charts; the first and last month are partial and drawn with a dashed outline                               |
-| `graph`      | Contributions, active days, busiest day    | One isometric bar for every day of the last 12 months, laid out like the heatmap (a column per week, the oldest at the top left), with a height ruler, month names and a flag on the busiest day |
+| Card         | Chips                                      | What it shows                                                                                                                                                                                                                              |
+| ------------ | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `languages`  | Number of languages, total size of code    | Share of code as one stacked bar, then the largest ten languages with their size, the number of repositories and their share; the rest are summed                                                                                          |
+| `heatmap`    | Contributions, active days, longest streak | One cell per day of the last 12 months, a column per week, in the skin's colours                                                                                                                                                           |
+| `opensource` | Merged all time, merge rate, reviews       | Pull requests you opened and had merged in the last 12 months, the merge rate, and up to six projects you do not own that you have had pull requests merged into, with their stars                                                         |
+| `rhythm`     | Busiest weekday, peak month                | Your contributions summed by weekday and by month over the last 12 months, as two bar charts; the first and last month are partial and drawn with a dashed outline                                                                         |
+| `graph`      | Contributions, active days, busiest day    | One isometric bar for every day of the last 12 months, laid out like the heatmap (a column per week, the oldest at the top left), with a height ruler, month names and a flag on the busiest day                                           |
+| `tech`       | Number of technologies                     | The technologies you list in `techStack` (a list, or named groups), each as a tile with its logo from Devicon; a name with no logo is drawn as text, and the run prints a warning. A list you chose, not something measured from your code |
 
 Each legend states its own rules, so the numbers are never a mystery:
 
@@ -570,6 +574,7 @@ Each legend states its own rules, so the numbers are never a mystery:
 - **Open source** counts the pull requests you opened in the last 12 months and how many of those are merged, so one that is still open counts against the merge rate. The list shows repositories you do not own, most stars first, taken from your 100 most recently updated merged pull requests, and its bars use a log scale. The reviews chip appears only when you have reviews, counted as your profile shows them.
 - **Rhythm** sums the same daily counts as the heatmap by weekday and by calendar month. These are totals, not averages, and each chart has its own scale. The first and last month are partial and drawn with a dashed outline.
 - **Graph** draws the same days as the heatmap as bars in a 30 degree isometric view. A bar's height is the logarithm of that day's contributions against your busiest day, so one huge day does not flatten the rest, and every active day gets at least a small bar; the ruler in the corner shows the scale. Colour uses the heatmap's quartile steps. The flag marks your busiest day with its date and its real count (the latest one if several tie), months in the first two weeks get no name, and MON, WED and FRI stand beside the newest week, where no bar can hide them. The bars grow once when the image loads, in a wave from the oldest week, and then stand still; with `motion` set to `"still"` the graph is drawn finished.
+- **Tech stack** shows what you put in `techStack`: a list (`["Python", "C#", ".NET"]`) or named groups (`{ "Languages": ["C#"], "Tools": ["Git"] }`), as tiles of logo and name. A name is matched however you write it (`C#`, `.NET`, `node.js`, `SQL Server`, `mssql`), and about 120 logos are built in, from [Devicon](https://devicon.dev) (MIT). A logo that is one flat dark colour (GitHub, Rust, Express) is drawn in the card's text colour, so it works on dark and light pages. A name with no logo is drawn as text and the run prints a warning naming it, so nothing is dropped or invented. This card is a list you chose, not a measurement: the languages card measures your code.
 
 A few things worth knowing:
 

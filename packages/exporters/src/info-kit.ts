@@ -8,13 +8,31 @@ import type { Skin } from './skin';
  * that are drawn in a frame of their own and in any skin.
  */
 
-export const INFO_CARD_IDS = ['languages', 'heatmap', 'opensource', 'rhythm', 'graph'] as const;
+export const INFO_CARD_IDS = [
+  'languages',
+  'heatmap',
+  'opensource',
+  'rhythm',
+  'graph',
+  'tech',
+] as const;
 export type InfoCardId = (typeof INFO_CARD_IDS)[number];
 
 export const PAD = 48;
 export const CONTENT = 1104;
 
 export type InfoTextStyle = Omit<DrawTextStyle, 'fill'> & { fill?: string };
+
+/** One group of technologies on the tech stack card, as the user wrote it. */
+export interface TechGroup {
+  title?: string;
+  names: readonly string[];
+}
+
+/** What the user supplied for the cards that show it. */
+export interface CardContent {
+  techStack?: readonly TechGroup[];
+}
 
 export interface InfoCtx {
   metrics: Metrics;
@@ -37,6 +55,8 @@ export interface InfoCtx {
   track(opacity: number): string;
   /** How much the card may move. Only the graph does, once, unless this is "still". */
   motion: MotionMode;
+  /** What the user supplied for the cards that show it. */
+  content: CardContent;
 }
 
 export interface InfoCardDef {
@@ -45,9 +65,9 @@ export interface InfoCardDef {
   /** The line under the title. */
   subtitle(metrics: Metrics): string;
   /** Up to three headline numbers, shown as chips. */
-  chips(metrics: Metrics): string[];
+  chips(metrics: Metrics, content: CardContent): string[];
   /** What the numbers mean and where they come from: plain sentences. */
-  legend(metrics: Metrics): string;
+  legend(metrics: Metrics, content: CardContent): string;
   /** Draws the body from `top`: its parts, and the height it used. */
   body(ctx: InfoCtx, top: number): { parts: string[]; height: number };
 }

@@ -17,6 +17,8 @@ import {
   resolveSkin,
   type Skin,
   type SkinName,
+  techGroups,
+  unknownTechNames,
   withBlend,
   withLight,
 } from '@starforge/exporters';
@@ -82,6 +84,8 @@ export interface GenerateResult {
    * has both `blend` and `theme: "both"`: every piece's white-page version, and each preset card's.
    */
   lightTwins?: string[];
+  /** Things worth telling the user, such as tech stack names that have no logo. */
+  warnings?: string[];
   /** Present when `legend` is enabled. */
   legend?: string;
   animationBytes: number;
@@ -294,6 +298,16 @@ export async function generate(options: GenerateOptions): Promise<GenerateResult
     );
   }
 
+  const warnings: string[] = [];
+  const techStack = config.techStack ? techGroups(config.techStack) : undefined;
+  if (techStack && config.infoCards?.includes('tech')) {
+    const unknown = unknownTechNames(techStack);
+    if (unknown.length > 0) {
+      warnings.push(`No logo for ${unknown.join(', ')}: the tech stack card draws these as text.`);
+    }
+  }
+  for (const warning of warnings) console.warn(`Starforge: ${warning}`);
+
   const infoCardPaths: string[] = [];
   for (const id of config.infoCards ?? []) {
     const path = join(directory, `${id}-card.svg`);
@@ -303,6 +317,7 @@ export async function generate(options: GenerateOptions): Promise<GenerateResult
         skin,
         motion: config.motion,
         stack: config.page ? 'none' : undefined,
+        content: techStack ? { techStack } : undefined,
       }),
     );
     infoCardPaths.push(path);
@@ -338,6 +353,7 @@ export async function generate(options: GenerateOptions): Promise<GenerateResult
     footer: footerPath,
     infoCards: infoCardPaths,
     lightTwins: twins,
+    warnings,
     legend: firstVariant.legend,
     animationBytes: firstVariant.animationBytes,
     variants: first.variants,
