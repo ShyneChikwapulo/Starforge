@@ -18,6 +18,7 @@ import {
   renderInfoCardSvg,
   renderPresetCardSvg,
   renderSectionSvg,
+  techGroups,
 } from '../packages/exporters/src/index';
 import { createSampleMetrics } from '../packages/github-data/src/index';
 import { PRESET_IDS, getPreset } from '../packages/presets/src/index';
@@ -87,6 +88,19 @@ async function main(): Promise<void> {
     ['opensource-card.svg', renderInfoCardSvg(metrics, { card: 'opensource' })],
     ['rhythm-card.svg', renderInfoCardSvg(metrics, { card: 'rhythm' })],
     ['graph-card.svg', renderInfoCardSvg(metrics, { card: 'graph' })],
+    [
+      'tech-card.svg',
+      renderInfoCardSvg(metrics, {
+        card: 'tech',
+        content: {
+          techStack: techGroups({
+            Languages: ['C#', 'Python', 'TypeScript', 'Dart'],
+            Frameworks: ['.NET', 'FastAPI', 'Flutter', 'React'],
+            'Data and tools': ['PostgreSQL', 'SQL Server', 'Git', 'GitHub', 'Docker', 'VS Code'],
+          }),
+        },
+      }),
+    ],
     ['page-divider.svg', renderSectionSvg('Presets', { subtitle: 'Four ways to see one year' })],
     ['page-footer.svg', renderFooterSvg(metrics)],
   ];
