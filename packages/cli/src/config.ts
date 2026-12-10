@@ -77,6 +77,17 @@ export const ConfigSchema = z
      */
     infoCards: z.array(z.enum(INFO_CARD_IDS)).optional(),
     /**
+     * The technologies the "tech" card shows: a list of names such as ["Python", "C#", ".NET"], or
+     * named groups such as { "Languages": ["C#"], "Tools": ["Git"] }. It is a list you chose, not
+     * something measured from your code.
+     */
+    techStack: z
+      .union([
+        z.array(z.string().min(1)).min(1),
+        z.record(z.string().min(1), z.array(z.string().min(1)).min(1)),
+      ])
+      .optional(),
+    /**
      * "dark" is the original look. "light" is drawn for white pages. "both" writes the dark set
      * and a second set named with "-light", so a README can pick one with a <picture> element.
      */
@@ -119,6 +130,10 @@ export const ConfigSchema = z
       path: ['infoCards'],
     },
   )
+  .refine((config) => !config.infoCards?.includes('tech') || config.techStack !== undefined, {
+    message: 'the "tech" card shows your tech stack, so it needs "techStack"',
+    path: ['techStack'],
+  })
   .refine((config) => !config.divider || config.page, {
     message: 'divider is a piece of the page, so it needs page: true',
     path: ['divider'],
