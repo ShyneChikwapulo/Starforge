@@ -4,6 +4,7 @@ import { chromeLayer, type Cap } from './chrome';
 import type { MotionMode } from './motion';
 import { graphCard } from './info-graph';
 import { heatmapCard } from './info-heatmap';
+import { linksCard } from './info-links';
 import {
   CONTENT,
   INFO_CARD_IDS,
@@ -15,6 +16,7 @@ import {
   type InfoCardId,
   type InfoCtx,
   type InfoTextStyle,
+  type LinkItem,
   type TechGroup,
 } from './info-kit';
 import { languagesCard } from './info-languages';
@@ -24,7 +26,7 @@ import { rhythmCard } from './info-rhythm';
 import { techCard } from './info-tech';
 import { chipStyle, edgeAttrs, resolveSkin, trackAttrs, type Skin, type SkinName } from './skin';
 
-export { INFO_CARD_IDS, type CardContent, type InfoCardId, type TechGroup };
+export { INFO_CARD_IDS, type CardContent, type InfoCardId, type LinkItem, type TechGroup };
 
 /**
  * Info cards: plain cards made of numbers, bars and grids, with no animation. Each is drawn in a
@@ -44,6 +46,7 @@ const CARDS: Record<InfoCardId, InfoCardDef> = {
   rhythm: rhythmCard,
   graph: graphCard,
   tech: techCard,
+  links: linksCard,
 };
 
 export interface InfoCardOptions {
