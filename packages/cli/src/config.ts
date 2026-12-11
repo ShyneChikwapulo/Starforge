@@ -77,6 +77,29 @@ export const ConfigSchema = z
      */
     infoCards: z.array(z.enum(INFO_CARD_IDS)).optional(),
     /**
+     * The links the "links" card shows: a label, an address that starts with https://, http:// or
+     * mailto:, and, when Starforge cannot tell the site from the address, an icon name such as
+     * "github" or "email". The same links are written to links.md, because a link inside an image
+     * cannot be clicked on GitHub.
+     */
+    links: z
+      .array(
+        z
+          .object({
+            label: z.string().min(1),
+            url: z
+              .string()
+              .regex(
+                /^(https?:\/\/[^\s]+|mailto:[^\s]+)$/i,
+                'a link must start with https://, http:// or mailto: and have no spaces',
+              ),
+            icon: z.string().min(1).optional(),
+          })
+          .strict(),
+      )
+      .min(1)
+      .optional(),
+    /**
      * The technologies the "tech" card shows: a list of names such as ["Python", "C#", ".NET"], or
      * named groups such as { "Languages": ["C#"], "Tools": ["Git"] }. It is a list you chose, not
      * something measured from your code.
@@ -130,6 +153,10 @@ export const ConfigSchema = z
       path: ['infoCards'],
     },
   )
+  .refine((config) => !config.infoCards?.includes('links') || config.links !== undefined, {
+    message: 'the "links" card shows your links, so it needs "links"',
+    path: ['links'],
+  })
   .refine((config) => !config.infoCards?.includes('tech') || config.techStack !== undefined, {
     message: 'the "tech" card shows your tech stack, so it needs "techStack"',
     path: ['techStack'],

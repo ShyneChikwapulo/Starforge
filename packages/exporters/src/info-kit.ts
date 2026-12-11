@@ -15,6 +15,7 @@ export const INFO_CARD_IDS = [
   'rhythm',
   'graph',
   'tech',
+  'links',
 ] as const;
 export type InfoCardId = (typeof INFO_CARD_IDS)[number];
 
@@ -29,9 +30,18 @@ export interface TechGroup {
   names: readonly string[];
 }
 
+/** One link on the links card, as the user wrote it. */
+export interface LinkItem {
+  label: string;
+  url: string;
+  /** The site's name, when it cannot be told from the address: "github", "linkedin", "email". */
+  icon?: string | undefined;
+}
+
 /** What the user supplied for the cards that show it. */
 export interface CardContent {
   techStack?: readonly TechGroup[];
+  links?: readonly LinkItem[];
 }
 
 export interface InfoCtx {

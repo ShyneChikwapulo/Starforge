@@ -101,6 +101,22 @@ async function main(): Promise<void> {
         },
       }),
     ],
+    [
+      'links-card.svg',
+      renderInfoCardSvg(metrics, {
+        card: 'links',
+        content: {
+          links: [
+            { label: 'GitHub', url: 'https://github.com/octocat' },
+            { label: 'Portfolio', url: 'https://example.org' },
+            { label: 'LinkedIn', url: 'https://www.linkedin.com/in/your-name' },
+            { label: 'Email', url: 'mailto:you@example.org' },
+            { label: 'YouTube', url: 'https://www.youtube.com/@your-channel' },
+            { label: 'Discord', url: 'https://discord.gg/your-server' },
+          ],
+        },
+      }),
+    ],
     ['page-divider.svg', renderSectionSvg('Presets', { subtitle: 'Four ways to see one year' })],
     ['page-footer.svg', renderFooterSvg(metrics)],
   ];

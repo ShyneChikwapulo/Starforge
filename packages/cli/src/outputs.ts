@@ -17,6 +17,7 @@ export function publishedPaths(result: GenerateResult): string[] {
     ...(result.infoCards ?? []),
     result.divider,
     result.footer,
+    result.linksFile,
     ...(result.lightTwins ?? []),
   ].filter((path): path is string => Boolean(path));
 }
