@@ -17,7 +17,10 @@ import {
   resolveSkin,
   type Skin,
   type SkinName,
+  linksInline,
+  linksMarkdown,
   techGroups,
+  unknownLinkIcons,
   unknownTechNames,
   withBlend,
   withLight,
@@ -86,6 +89,8 @@ export interface GenerateResult {
   lightTwins?: string[];
   /** Things worth telling the user, such as tech stack names that have no logo. */
   warnings?: string[];
+  /** links.md: the links as markdown to paste under the links card, written when `links` is set. */
+  linksFile?: string;
   /** Present when `legend` is enabled. */
   legend?: string;
   animationBytes: number;
@@ -306,6 +311,20 @@ export async function generate(options: GenerateOptions): Promise<GenerateResult
       warnings.push(`No logo for ${unknown.join(', ')}: the tech stack card draws these as text.`);
     }
   }
+  const links = config.links;
+  let linksFile: string | undefined;
+  if (links) {
+    for (const icon of unknownLinkIcons(links)) {
+      warnings.push(`No glyph named "${icon}" for a link: it is drawn from its address instead.`);
+    }
+    linksFile = join(directory, 'links.md');
+    await writeFile(linksFile, linksMarkdown(links));
+    if (config.infoCards?.includes('links')) {
+      console.log(
+        `Starforge: links.md written. A link in an image cannot be clicked on GitHub, so paste this under the links card:\n${linksInline(links)}`,
+      );
+    }
+  }
   for (const warning of warnings) console.warn(`Starforge: ${warning}`);
 
   const infoCardPaths: string[] = [];
@@ -317,7 +336,10 @@ export async function generate(options: GenerateOptions): Promise<GenerateResult
         skin,
         motion: config.motion,
         stack: config.page ? 'none' : undefined,
-        content: techStack ? { techStack } : undefined,
+        content: {
+          ...(techStack ? { techStack } : {}),
+          ...(links ? { links } : {}),
+        },
       }),
     );
     infoCardPaths.push(path);
@@ -354,6 +376,7 @@ export async function generate(options: GenerateOptions): Promise<GenerateResult
     infoCards: infoCardPaths,
     lightTwins: twins,
     warnings,
+    linksFile,
     legend: firstVariant.legend,
     animationBytes: firstVariant.animationBytes,
     variants: first.variants,
