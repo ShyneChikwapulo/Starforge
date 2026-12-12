@@ -5,6 +5,7 @@ import type { MotionMode } from './motion';
 import { graphCard } from './info-graph';
 import { heatmapCard } from './info-heatmap';
 import { linksCard } from './info-links';
+import { quoteCard } from './info-quote';
 import {
   CONTENT,
   INFO_CARD_IDS,
@@ -17,6 +18,7 @@ import {
   type InfoCtx,
   type InfoTextStyle,
   type LinkItem,
+  type QuoteContent,
   type TechGroup,
 } from './info-kit';
 import { languagesCard } from './info-languages';
@@ -26,7 +28,14 @@ import { rhythmCard } from './info-rhythm';
 import { techCard } from './info-tech';
 import { chipStyle, edgeAttrs, resolveSkin, trackAttrs, type Skin, type SkinName } from './skin';
 
-export { INFO_CARD_IDS, type CardContent, type InfoCardId, type LinkItem, type TechGroup };
+export {
+  INFO_CARD_IDS,
+  type CardContent,
+  type InfoCardId,
+  type LinkItem,
+  type QuoteContent,
+  type TechGroup,
+};
 
 /**
  * Info cards: plain cards made of numbers, bars and grids, with no animation. Each is drawn in a
@@ -47,6 +56,7 @@ const CARDS: Record<InfoCardId, InfoCardDef> = {
   graph: graphCard,
   tech: techCard,
   links: linksCard,
+  quote: quoteCard,
 };
 
 export interface InfoCardOptions {
@@ -148,7 +158,7 @@ export function renderInfoCardSvg(metrics: Metrics, options: InfoCardOptions): s
       fill: TITLE,
       filter: glow ? 'glow' : undefined,
     }),
-    text(PAD + 42, 112, def.subtitle(metrics), { size: 14, fill: MUTED, spacing: 4 }),
+    text(PAD + 42, 112, def.subtitle(metrics, content), { size: 14, fill: MUTED, spacing: 4 }),
   );
   const chips = def.chips(metrics, content).slice(0, 3).map(clean);
   const chipWidths = chips.map((chip) => Math.ceil(measureCardText(chip, 15, 1)) + 30);
