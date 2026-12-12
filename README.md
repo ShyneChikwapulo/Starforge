@@ -321,6 +321,7 @@ All keys except `username` are optional.
 | `infoCards`       | none                                              | Info cards to draw, such as `["languages", "heatmap"]`; each is written as `<id>-card.svg` (see [Info cards](#info-cards))                                                                                                         |
 | `techStack`       | none                                              | The technologies for the `"tech"` card: a list of names, or named groups of names (see [Info cards](#info-cards)). Required when `infoCards` has `"tech"`                                                                          |
 | `links`           | none                                              | The links for the `"links"` card: a list of `{ "label", "url", "icon" }` (the icon is optional). Addresses must start with https://, http:// or mailto:. Required when `infoCards` has `"links"`, and always written to `links.md` |
+| `quote`           | none                                              | The quote for the `"quote"` card: a string, or an object with `text`, `author` and `source` (the last two optional); at most 400 characters of text. Required when `infoCards` has `"quote"`                                       |
 | `saveMetrics`     | `true`                                            | Also write a `metrics.json` snapshot                                                                                                                                                                                               |
 
 Smaller files are mostly a matter of size and length: the previews in the [gallery](#gallery) are
@@ -551,6 +552,8 @@ Plain cards made of numbers, bars and grids: no 3D scenes and nothing that loops
 
 <img src="https://raw.githubusercontent.com/ShyneChikwapulo/Starforge/examples/links-card.svg" alt="The links info card, with a glyph, a label and an address for each link listed in the config" width="100%" />
 
+<img src="https://raw.githubusercontent.com/ShyneChikwapulo/Starforge/examples/quote-card.svg" alt="The quote info card, with a quote chosen in the config set large and its author under it" width="100%" />
+
 The Action publishes `<id>-card.svg` (for example `languages-card.svg`) next to the other images. Embed each one full width:
 
 ```html
@@ -570,6 +573,7 @@ The Action publishes `<id>-card.svg` (for example `languages-card.svg`) next to 
 | `graph`      | Contributions, active days, busiest day    | One isometric bar for every day of the last 12 months, laid out like the heatmap (a column per week, the oldest at the top left), with a height ruler, month names and a flag on the busiest day                                           |
 | `tech`       | Number of technologies                     | The technologies you list in `techStack` (a list, or named groups), each as a tile with its logo from Devicon; a name with no logo is drawn as text, and the run prints a warning. A list you chose, not something measured from your code |
 | `links`      | Number of links                            | The links you list in `links`, as tiles with the site's glyph, your label and the address. The same links are written to `links.md` to paste under the card, because an image cannot be clicked on GitHub                                  |
+| `quote`      | none                                       | A quote you chose in the config, set large, with its author and source if you gave them. Shown as you wrote it                                                                                                                             |
 
 Each legend states its own rules, so the numbers are never a mystery:
 
@@ -580,6 +584,7 @@ Each legend states its own rules, so the numbers are never a mystery:
 - **Graph** draws the same days as the heatmap as bars in a 30 degree isometric view. A bar's height is the logarithm of that day's contributions against your busiest day, so one huge day does not flatten the rest, and every active day gets at least a small bar; the ruler in the corner shows the scale. Colour uses the heatmap's quartile steps. The flag marks your busiest day with its date and its real count (the latest one if several tie), months in the first two weeks get no name, and MON, WED and FRI stand beside the newest week, where no bar can hide them. The bars grow once when the image loads, in a wave from the oldest week, and then stand still; with `motion` set to `"still"` the graph is drawn finished.
 - **Tech stack** shows what you put in `techStack`: a list (`["Python", "C#", ".NET"]`) or named groups (`{ "Languages": ["C#"], "Tools": ["Git"] }`), as tiles of logo and name. A name is matched however you write it (`C#`, `.NET`, `node.js`, `SQL Server`, `mssql`), and about 120 logos are built in, from [Devicon](https://devicon.dev) (MIT). A logo that is one flat dark colour (GitHub, Rust, Express) is drawn in the card's text colour, so it works on dark and light pages. A name with no logo is drawn as text and the run prints a warning naming it, so nothing is dropped or invented. This card is a list you chose, not a measurement: the languages card measures your code.
 - **Links** shows the `links` you list (`{ "label": "GitHub", "url": "https://github.com/you" }`, plus an optional `icon`) as tiles with the site's glyph in the skin's accent, your label and the address. The site is recognised from the address (`github.com`, `linkedin.com`, `x.com`, `youtube.com`, `discord.gg`, `medium.com`, `dev.to` and about fifty more, glyphs from [Simple Icons](https://simpleicons.org), CC0); a `mailto:` link gets an envelope, and a site it does not know gets a plain globe, never a made-up logo. A mistyped `icon` is named in a warning. **A link inside an image cannot be clicked on GitHub**, so every run also writes `links.md` next to the images, with the same links as markdown to paste under the card (the run log prints the one-line version). Only `https://`, `http://` and `mailto:` addresses are accepted.
+- **Quote** shows the `quote` you give: a string, or `{ "text", "author", "source" }` (the last two optional, up to 400 characters of text), set large in mixed case. The size follows the length, from 34 down to 20 pixels. Typographic quotes and dashes become plain ones, accents are dropped (`é` becomes `e`), and a character the card font has no glyph for, such as an emoji or Chinese, is left out with a warning in the run log that names it. It is your text, shown as you wrote it.
 
 A few things worth knowing:
 

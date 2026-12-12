@@ -16,6 +16,7 @@ export const INFO_CARD_IDS = [
   'graph',
   'tech',
   'links',
+  'quote',
 ] as const;
 export type InfoCardId = (typeof INFO_CARD_IDS)[number];
 
@@ -38,10 +39,18 @@ export interface LinkItem {
   icon?: string | undefined;
 }
 
+/** The quote on the quote card, as the user wrote it. */
+export interface QuoteContent {
+  text: string;
+  author?: string;
+  source?: string;
+}
+
 /** What the user supplied for the cards that show it. */
 export interface CardContent {
   techStack?: readonly TechGroup[];
   links?: readonly LinkItem[];
+  quote?: QuoteContent;
 }
 
 export interface InfoCtx {
@@ -73,7 +82,7 @@ export interface InfoCardDef {
   id: InfoCardId;
   title: string;
   /** The line under the title. */
-  subtitle(metrics: Metrics): string;
+  subtitle(metrics: Metrics, content: CardContent): string;
   /** Up to three headline numbers, shown as chips. */
   chips(metrics: Metrics, content: CardContent): string[];
   /** What the numbers mean and where they come from: plain sentences. */

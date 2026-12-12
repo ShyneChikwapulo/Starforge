@@ -19,6 +19,8 @@ import {
   type SkinName,
   linksInline,
   linksMarkdown,
+  quoteOf,
+  undrawableCharacters,
   techGroups,
   unknownLinkIcons,
   unknownTechNames,
@@ -325,6 +327,15 @@ export async function generate(options: GenerateOptions): Promise<GenerateResult
       );
     }
   }
+  const quote = config.quote ? quoteOf(config.quote) : undefined;
+  if (quote && config.infoCards?.includes('quote')) {
+    const lost = undrawableCharacters(`${quote.text} ${quote.author ?? ''} ${quote.source ?? ''}`);
+    if (lost.length > 0) {
+      warnings.push(
+        `The quote has characters the card font cannot draw, so they are left out: ${lost.join(' ')}`,
+      );
+    }
+  }
   for (const warning of warnings) console.warn(`Starforge: ${warning}`);
 
   const infoCardPaths: string[] = [];
@@ -339,6 +350,7 @@ export async function generate(options: GenerateOptions): Promise<GenerateResult
         content: {
           ...(techStack ? { techStack } : {}),
           ...(links ? { links } : {}),
+          ...(quote ? { quote } : {}),
         },
       }),
     );

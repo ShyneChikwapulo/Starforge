@@ -117,6 +117,15 @@ async function main(): Promise<void> {
         },
       }),
     ],
+    [
+      'quote-card.svg',
+      renderInfoCardSvg(metrics, {
+        card: 'quote',
+        content: {
+          quote: { text: 'Small steps, honest data, no surprises.', author: 'Your name here' },
+        },
+      }),
+    ],
     ['page-divider.svg', renderSectionSvg('Presets', { subtitle: 'Four ways to see one year' })],
     ['page-footer.svg', renderFooterSvg(metrics)],
   ];

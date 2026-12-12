@@ -100,6 +100,23 @@ export const ConfigSchema = z
       .min(1)
       .optional(),
     /**
+     * The quote the "quote" card shows: some text, or the text with an author and a source. It is
+     * drawn in mixed case; typographic quotes become plain ones, accents are dropped, and
+     * characters the card font has no glyph for are left out, with a warning.
+     */
+    quote: z
+      .union([
+        z.string().min(1).max(400),
+        z
+          .object({
+            text: z.string().min(1).max(400),
+            author: z.string().min(1).max(80).optional(),
+            source: z.string().min(1).max(120).optional(),
+          })
+          .strict(),
+      ])
+      .optional(),
+    /**
      * The technologies the "tech" card shows: a list of names such as ["Python", "C#", ".NET"], or
      * named groups such as { "Languages": ["C#"], "Tools": ["Git"] }. It is a list you chose, not
      * something measured from your code.
@@ -153,6 +170,10 @@ export const ConfigSchema = z
       path: ['infoCards'],
     },
   )
+  .refine((config) => !config.infoCards?.includes('quote') || config.quote !== undefined, {
+    message: 'the "quote" card shows your quote, so it needs "quote"',
+    path: ['quote'],
+  })
   .refine((config) => !config.infoCards?.includes('links') || config.links !== undefined, {
     message: 'the "links" card shows your links, so it needs "links"',
     path: ['links'],

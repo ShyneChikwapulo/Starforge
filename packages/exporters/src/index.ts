@@ -14,3 +14,4 @@ export { measureCardText } from './card-text';
 export * from './motion';
 export { techGroups, unknownTechNames } from './info-tech';
 export { linksInline, linksMarkdown, unknownLinkIcons } from './info-links';
+export { drawableText, quoteOf, undrawableCharacters } from './info-quote';
