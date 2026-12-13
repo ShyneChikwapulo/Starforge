@@ -554,6 +554,8 @@ Plain cards made of numbers, bars and grids: no 3D scenes and nothing that loops
 
 <img src="https://raw.githubusercontent.com/ShyneChikwapulo/Starforge/examples/quote-card.svg" alt="The quote info card, with a quote chosen in the config set large and its author under it" width="100%" />
 
+<img src="https://raw.githubusercontent.com/ShyneChikwapulo/Starforge/examples/overview-card.svg" alt="The overview info card: a language donut, a radar of commits, issues, pull requests, reviews and new repositories, and the contribution, star and fork totals" width="100%" />
+
 The Action publishes `<id>-card.svg` (for example `languages-card.svg`) next to the other images. Embed each one full width:
 
 ```html
@@ -574,6 +576,7 @@ The Action publishes `<id>-card.svg` (for example `languages-card.svg`) next to 
 | `tech`       | Number of technologies                     | The technologies you list in `techStack` (a list, or named groups), each as a tile with its logo from Devicon; a name with no logo is drawn as text, and the run prints a warning. A list you chose, not something measured from your code |
 | `links`      | Number of links                            | The links you list in `links`, as tiles with the site's glyph, your label and the address. The same links are written to `links.md` to paste under the card, because an image cannot be clicked on GitHub                                  |
 | `quote`      | none                                       | A quote you chose in the config, set large, with its author and source if you gave them. Shown as you wrote it                                                                                                                             |
+| `overview`   | Repositories, languages                    | A donut of your five largest languages, a five-axis radar of commits, issues, pull requests, reviews and new repositories on a log scale, and your contributions, stars and forks. Needs nothing in the config                             |
 
 Each legend states its own rules, so the numbers are never a mystery:
 
@@ -585,6 +588,7 @@ Each legend states its own rules, so the numbers are never a mystery:
 - **Tech stack** shows what you put in `techStack`: a list (`["Python", "C#", ".NET"]`) or named groups (`{ "Languages": ["C#"], "Tools": ["Git"] }`), as tiles of logo and name. A name is matched however you write it (`C#`, `.NET`, `node.js`, `SQL Server`, `mssql`), and about 120 logos are built in, from [Devicon](https://devicon.dev) (MIT). A logo that is one flat dark colour (GitHub, Rust, Express) is drawn in the card's text colour, so it works on dark and light pages. A name with no logo is drawn as text and the run prints a warning naming it, so nothing is dropped or invented. This card is a list you chose, not a measurement: the languages card measures your code.
 - **Links** shows the `links` you list (`{ "label": "GitHub", "url": "https://github.com/you" }`, plus an optional `icon`) as tiles with the site's glyph in the skin's accent, your label and the address. The site is recognised from the address (`github.com`, `linkedin.com`, `x.com`, `youtube.com`, `discord.gg`, `medium.com`, `dev.to` and about fifty more, glyphs from [Simple Icons](https://simpleicons.org), CC0); a `mailto:` link gets an envelope, and a site it does not know gets a plain globe, never a made-up logo. A mistyped `icon` is named in a warning. **A link inside an image cannot be clicked on GitHub**, so every run also writes `links.md` next to the images, with the same links as markdown to paste under the card (the run log prints the one-line version). Only `https://`, `http://` and `mailto:` addresses are accepted.
 - **Quote** shows the `quote` you give: a string, or `{ "text", "author", "source" }` (the last two optional, up to 400 characters of text), set large in mixed case. The size follows the length, from 34 down to 20 pixels. Typographic quotes and dashes become plain ones, accents are dropped (`é` becomes `e`), and a character the card font has no glyph for, such as an emoji or Chinese, is left out with a warning in the run log that names it. It is your text, shown as you wrote it.
+- **Overview** is a dashboard in one card: a donut of your five largest languages (the languages card has the full list), a five-axis radar of commits, issues, pull requests, reviews and repositories you created, and three big numbers (contributions in the window, total stars and forks). The radar is on a log scale, with rings at 1, 10, 100 and so on up to the smallest power of ten, at least 100, that holds your biggest number, and every axis prints its real count. Repos are repositories created in the window, forks not counted, worked out from the repositories Starforge reads (at most the 500 most starred).
 
 A few things worth knowing:
 

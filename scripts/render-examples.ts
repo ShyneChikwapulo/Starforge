@@ -126,6 +126,7 @@ async function main(): Promise<void> {
         },
       }),
     ],
+    ['overview-card.svg', renderInfoCardSvg(metrics, { card: 'overview' })],
     ['page-divider.svg', renderSectionSvg('Presets', { subtitle: 'Four ways to see one year' })],
     ['page-footer.svg', renderFooterSvg(metrics)],
   ];
