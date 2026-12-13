@@ -5,6 +5,7 @@ import type { MotionMode } from './motion';
 import { graphCard } from './info-graph';
 import { heatmapCard } from './info-heatmap';
 import { linksCard } from './info-links';
+import { overviewCard } from './info-overview';
 import { quoteCard } from './info-quote';
 import {
   CONTENT,
@@ -57,6 +58,7 @@ const CARDS: Record<InfoCardId, InfoCardDef> = {
   tech: techCard,
   links: linksCard,
   quote: quoteCard,
+  overview: overviewCard,
 };
 
 export interface InfoCardOptions {

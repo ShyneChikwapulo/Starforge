@@ -17,6 +17,7 @@ export const INFO_CARD_IDS = [
   'tech',
   'links',
   'quote',
+  'overview',
 ] as const;
 export type InfoCardId = (typeof INFO_CARD_IDS)[number];
 
