@@ -97,6 +97,58 @@ function blendChrome(width: number, height: number, skin: Skin, cap: Cap): strin
   return `${defs.length > 0 ? `<defs>\n${defs.join('\n')}\n</defs>\n` : ''}${parts.join('\n')}`;
 }
 
+/** The room left round a glass card's wallpaper, for its shadow and the gap between cards. */
+const GLASS_MARGIN = 16;
+
+/**
+ * The glass chrome: the card's own wallpaper, a rounded rectangle with a diagonal three-stop
+ * gradient, three soft glows, a hairline border and a drop shadow. It also defines the gradients
+ * that `glassSurface` panels share. Glass cards float on the page with a gap between them, so
+ * nothing here depends on where a card sits in a stack.
+ */
+function glassChrome(width: number, height: number, skin: Skin): string {
+  const light = skin.light === true;
+  const m = GLASS_MARGIN;
+  const w = width - 2 * m;
+  const h = height - 2 * m;
+  const [c0, c1, c2] = light
+    ? ['#e9edff', '#f4e9ff', '#e4f3ff']
+    : ['#141a40', '#2a1f60', '#17305f'];
+  const glows: [string, number, number, number][] = light
+    ? [
+        ['#a78bfa', 0.5, 0.12, 0.05],
+        ['#67e8f9', 0.45, 0.9, 0.25],
+        ['#f9a8d4', 0.5, 0.6, 1.05],
+      ]
+    : [
+        ['#7c5cff', 0.36, 0.12, 0.05],
+        ['#22d3ee', 0.26, 0.9, 0.25],
+        ['#f472b6', 0.3, 0.6, 1.05],
+      ];
+  const reach = Math.max(w, h) * 0.45;
+  const defs = [
+    `<linearGradient id="glassWall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c0}"/><stop offset="0.55" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>`,
+    ...glows.map(
+      ([colour, opacity], i) =>
+        `<radialGradient id="glassGlow${i}"><stop offset="0" stop-color="${colour}" stop-opacity="${opacity}"/><stop offset="1" stop-color="${colour}" stop-opacity="0"/></radialGradient>`,
+    ),
+    `<clipPath id="glassClip"><rect x="${m}" y="${m}" width="${w}" height="${h}" rx="28"/></clipPath>`,
+    `<filter id="glassShadow" x="-5%" y="-10%" width="110%" height="125%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="${light ? '#3b3f8f' : '#000000'}" flood-opacity="${light ? 0.18 : 0.45}"/></filter>`,
+    `<linearGradient id="glassShine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="${light ? 0.75 : 0.16}"/><stop offset="1" stop-color="#ffffff" stop-opacity="${light ? 0.15 : 0.02}"/></linearGradient>`,
+    `<linearGradient id="glassBorder" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="${light ? 1 : 0.55}"/><stop offset="0.5" stop-color="${light ? '#8c96e8' : '#ffffff'}" stop-opacity="${light ? 0.35 : 0.08}"/><stop offset="1" stop-color="#ffffff" stop-opacity="${light ? 0.9 : 0.28}"/></linearGradient>`,
+  ];
+  const circles = glows.map(
+    ([, , fx, fy], i) =>
+      `<circle cx="${(m + w * fx).toFixed(1)}" cy="${(m + h * fy).toFixed(1)}" r="${reach.toFixed(1)}" fill="url(#glassGlow${i})"/>`,
+  );
+  return `<defs>
+${defs.join('\n')}
+</defs>
+<rect x="${m}" y="${m}" width="${w}" height="${h}" rx="28" fill="url(#glassWall)" filter="url(#glassShadow)"/>
+<g clip-path="url(#glassClip)">${circles.join('')}</g>
+<rect x="${m}" y="${m}" width="${w}" height="${h}" rx="28" fill="none" stroke="#ffffff" stroke-opacity="${light ? 0.8 : 0.14}"/>`;
+}
+
 export function chromeLayer(
   width: number,
   height: number,
@@ -104,6 +156,7 @@ export function chromeLayer(
   skin: Skin = CYBERPUNK,
   motion: MotionMode = 'full',
 ): string {
+  if (skin.glass) return glassChrome(width, height, skin);
   if (skin.blend) return blendChrome(width, height, skin, cap);
   if (!skin.ornaments) return calmChrome(width, height, cap, skin);
   const { accent: YELLOW, bg: BG } = skin.colors;
