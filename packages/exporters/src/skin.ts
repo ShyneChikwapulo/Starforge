@@ -28,7 +28,7 @@ export interface SkinColors {
   label?: string;
 }
 
-export const SKIN_NAMES = ['cyberpunk', 'default'] as const;
+export const SKIN_NAMES = ['cyberpunk', 'default', 'glass'] as const;
 export type SkinName = (typeof SKIN_NAMES)[number];
 
 export interface Skin {
@@ -66,6 +66,12 @@ export interface Skin {
    * `withLight`.
    */
   light?: boolean;
+  /**
+   * Frosted glass: each card brings its own wallpaper (a gradient with soft glows, rounded, with a
+   * shadow) and its panels are translucent. An image cannot blur what is behind it, so the glass is
+   * painted, not captured. See `glassSurface`.
+   */
+  glass?: boolean;
 }
 
 /** The attributes of an outline or divider, at `opacity` in a skin that tints them. */
@@ -151,9 +157,46 @@ export function createDefaultSkin(accent = '#3fb950'): Skin {
   };
 }
 
+/** A rectangle with generously rounded corners: larger panels get larger radii. */
+function glassRounded(x: number, y: number, w: number, h: number): string {
+  const short = Math.min(w, h);
+  const r = Math.min(short / 2, short > 120 ? 22 : short > 40 ? 16 : 10);
+  return (
+    `M${x + r},${y} H${x + w - r} A${r},${r} 0 0 1 ${x + w},${y + r} V${y + h - r} ` +
+    `A${r},${r} 0 0 1 ${x + w - r},${y + h} H${x + r} A${r},${r} 0 0 1 ${x},${y + h - r} ` +
+    `V${y + r} A${r},${r} 0 0 1 ${x + r},${y} Z`
+  );
+}
+
+/** Frosted glass on a deep indigo wallpaper: calm, rounded, periwinkle and pink. */
+export const GLASS: Skin = {
+  name: 'glass',
+  colors: {
+    accent: '#a5c8ff',
+    accent2: '#f0abfc',
+    bg: '#0f1229',
+    panel: '#232a55',
+    row: '#2b3366',
+    text: '#f4f6ff',
+    muted: '#b9c2e8',
+    soft: '#dbe0f7',
+    title: '#ffffff',
+    label: '#bccaf8',
+  },
+  shape: glassRounded,
+  lines: 'rgba(180, 196, 255, 0.22)',
+  tracks: 'rgba(180, 196, 255, 0.14)',
+  chips: 'solid',
+  ornaments: false,
+  glow: false,
+  wordmark: false,
+  glass: true,
+};
+
 const SKINS: Record<SkinName, Skin> = {
   cyberpunk: CYBERPUNK,
   default: createDefaultSkin(),
+  glass: GLASS,
 };
 
 /** The skin to draw with: a named one, one passed in whole, or the default. */
@@ -252,6 +295,7 @@ export function darkenForWhite(hex: string): string {
  * glow, and no ground, like `withBlend`. Shape, chips, ornaments and the wordmark are the skin's own.
  */
 export function withLight(skin: Skin): Skin {
+  if (skin.name === 'glass') return glassLight(skin);
   const custom =
     skin.name === 'default' && skin.colors.accent.toLowerCase() !== DEFAULT_SKIN_ACCENT;
   const [accent, accent2] =
@@ -266,5 +310,29 @@ export function withLight(skin: Skin): Skin {
     colors: { accent: accent!, accent2: accent2!, ...LIGHT_NEUTRALS },
     lines: skin.lines === 'accent' ? 'accent' : '#d0d7de',
     tracks: skin.tracks === 'accent' ? 'accent' : '#d8dee4',
+  };
+}
+
+/** The glass skin for a white page: a pastel wallpaper, dark indigo text and a deeper accent. */
+function glassLight(skin: Skin): Skin {
+  return {
+    ...skin,
+    light: true,
+    blend: true,
+    glow: false,
+    colors: {
+      accent: '#4a55c9',
+      accent2: '#b0309c',
+      bg: LIGHT_GROUND,
+      panel: '#ffffff',
+      row: '#f1f3ff',
+      text: '#1b1f3b',
+      muted: '#585f86',
+      soft: '#3d4468',
+      title: '#1b1f3b',
+      label: '#585f86',
+    },
+    lines: 'rgba(60, 70, 140, 0.2)',
+    tracks: 'rgba(80, 90, 170, 0.16)',
   };
 }
