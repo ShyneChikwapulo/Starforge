@@ -1,6 +1,7 @@
 import type { Metrics } from '@starforge/github-data';
 import { GlyphSet, drawText, escapeXml, measureCardText } from './card-text';
 import { chromeLayer, type Cap } from './chrome';
+import { glassSurface } from './glass';
 import type { MotionMode } from './motion';
 import { graphCard } from './info-graph';
 import { heatmapCard } from './info-heatmap';
@@ -18,6 +19,7 @@ import {
   type InfoCardId,
   type InfoCtx,
   type InfoTextStyle,
+  type SurfaceStyle,
   type LinkItem,
   type QuoteContent,
   type TechGroup,
@@ -115,6 +117,10 @@ export function renderInfoCardSvg(metrics: Metrics, options: InfoCardOptions): s
   const { ornaments, glow } = skin;
   const edge = (opacity: number): string => edgeAttrs(skin, opacity);
   const track = (opacity: number): string => trackAttrs(skin, opacity);
+  const surface = (x: number, y: number, w: number, h: number, style: SurfaceStyle): string =>
+    skin.glass
+      ? glassSurface(skin, x, y, w, h)
+      : `<path d="${panel(x, y, w, h, style.corners)}" fill="${style.fill}" fill-opacity="${style.fillOpacity}" ${edge(style.edge)} stroke-width="${style.strokeWidth}"/>`;
   const chipTheme = chipStyle(skin);
   const login = metrics.user.login;
   const date = metrics.generatedAt.slice(0, 10);
@@ -140,6 +146,7 @@ export function renderInfoCardSvg(metrics: Metrics, options: InfoCardOptions): s
     text,
     edge,
     track,
+    surface,
     motion: options.motion ?? 'full',
     content,
   };
@@ -148,7 +155,13 @@ export function renderInfoCardSvg(metrics: Metrics, options: InfoCardOptions): s
 
   // Title bar: the card's name, what it covers, and up to three headline numbers.
   parts.push(
-    `<path d="${panel(PAD, 40, CONTENT, 84, { tl: 24, br: 24 })}" fill="${PANEL}" fill-opacity="0.85" ${edge(0.4)} stroke-width="1.4"/>`,
+    surface(PAD, 40, CONTENT, 84, {
+      corners: { tl: 24, br: 24 },
+      fill: PANEL,
+      fillOpacity: 0.85,
+      edge: 0.4,
+      strokeWidth: 1.4,
+    }),
     ...(ornaments
       ? [
           `<rect class="pulse" x="${PAD + 16}" y="58" width="6" height="48" fill="${ACCENT}" filter="url(#glow)"/>`,
@@ -214,7 +227,7 @@ export function renderInfoCardSvg(metrics: Metrics, options: InfoCardOptions): s
 
   const frame = panel(12, 12, VIEW_WIDTH - 24, height - 24, { tl: 44, br: 44 });
   const backdrop =
-    options.stack || skin.blend
+    options.stack || skin.blend || skin.glass
       ? chromeLayer(VIEW_WIDTH, height, options.stack ?? 'both', skin, options.motion)
       : [
           `<rect width="${VIEW_WIDTH}" height="${height}" fill="${BG}"/>`,
