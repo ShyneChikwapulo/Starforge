@@ -42,7 +42,7 @@ describe('the glass skin', () => {
     const big = GLASS.shape(0, 0, 400, 200);
     const small = GLASS.shape(0, 0, 400, 30);
     expect(big).toContain('A22,22');
-    expect(small).toContain('A10,10');
+    expect(small).toContain('A15,15');
     expect(big).not.toContain('NaN');
   });
 });

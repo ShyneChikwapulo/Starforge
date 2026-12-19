@@ -119,7 +119,13 @@ export const linksCard: InfoCardDef = {
       const y = top + Math.floor(i / COLUMNS) * (TILE_HEIGHT + GAP);
       const found = glyphForLink(link);
       parts.push(
-        `<path d="${ctx.skin.shape(x, y, tileWidth, TILE_HEIGHT, { tl: 12, br: 12 })}" fill="${colors.row}" fill-opacity="0.75" ${ctx.edge(0.25)} stroke-width="1"/>`,
+        ctx.surface(x, y, tileWidth, TILE_HEIGHT, {
+          corners: { tl: 12, br: 12 },
+          fill: colors.row,
+          fillOpacity: 0.75,
+          edge: 0.25,
+          strokeWidth: 1,
+        }),
         drawTechLogo(
           found.icon,
           x + 22,

@@ -54,6 +54,15 @@ export interface CardContent {
   quote?: QuoteContent;
 }
 
+/** How a panel looks in a skin that draws panels as filled, edged shapes. */
+export interface SurfaceStyle {
+  corners?: Parameters<Skin['shape']>[4];
+  fill: string;
+  fillOpacity: number;
+  edge: number;
+  strokeWidth: number;
+}
+
 export interface InfoCtx {
   metrics: Metrics;
   skin: Skin;
@@ -77,6 +86,11 @@ export interface InfoCtx {
   motion: MotionMode;
   /** What the user supplied for the cards that show it. */
   content: CardContent;
+  /**
+   * One panel, in the skin's way: a filled and edged shape for most skins (so a card's look does
+   * not change when it goes through this), a frosted surface for glass.
+   */
+  surface(x: number, y: number, w: number, h: number, style: SurfaceStyle): string;
 }
 
 export interface InfoCardDef {
