@@ -2,6 +2,7 @@ import { measureCardText } from './card-text';
 import { plural } from './hud';
 import { CONTENT, PAD, clean, type InfoCardDef, type InfoCtx, type TechGroup } from './info-kit';
 import { drawTechLogo, findTechLogo } from './tech-icons';
+import type { TechIcon } from './tech-icons-data';
 
 const COLUMNS = 8;
 const GAP = 12;
@@ -45,6 +46,38 @@ function fit(label: string, max: number, size: number): number {
   let s = size;
   while (s > 9 && measureCardText(label, s, 1) > max) s -= 0.5;
   return s;
+}
+
+/** The ink for one-colour logos on a pearl plate: dark indigo, the glass skin's own text colour. */
+const PLATE_INK = '#1b1f3b';
+
+/**
+ * A logo on its tile. In dark glass the logo sits on a pearl plate, like an app icon on a widget,
+ * so that a brand colour close to the glass (a purple logo on a violet panel) still reads, and a
+ * one-colour logo is drawn dark on it. Everywhere else it is the logo alone.
+ */
+function logoOnTile(
+  ctx: InfoCtx,
+  icon: TechIcon,
+  centre: number,
+  tileY: number,
+  index: number,
+): string {
+  const plate = ctx.skin.glass === true && ctx.skin.light !== true;
+  const pearl = plate
+    ? `<rect x="${(centre - LOGO / 2 - 8).toFixed(1)}" y="${tileY + 6}" width="${LOGO + 16}" height="${LOGO + 16}" rx="14" fill="#ffffff" fill-opacity="0.92"/>`
+    : '';
+  return (
+    pearl +
+    drawTechLogo(
+      icon,
+      centre - LOGO / 2,
+      tileY + 14,
+      LOGO,
+      `t${index}`,
+      plate ? PLATE_INK : ctx.colors.text,
+    )
+  );
 }
 
 /** The technologies you chose, with their logos. A list, not a measurement. */
@@ -102,20 +135,17 @@ export const techCard: InfoCardDef = {
         const tileY = y + Math.floor(i / COLUMNS) * (TILE_HEIGHT + GAP);
         const centre = x + tileWidth / 2;
         parts.push(
-          `<path d="${ctx.skin.shape(x, tileY, tileWidth, TILE_HEIGHT, { tl: 12, br: 12 })}" fill="${colors.row}" fill-opacity="0.75" ${ctx.edge(0.25)} stroke-width="1"/>`,
+          ctx.surface(x, tileY, tileWidth, TILE_HEIGHT, {
+            corners: { tl: 12, br: 12 },
+            fill: colors.row,
+            fillOpacity: 0.75,
+            edge: 0.25,
+            strokeWidth: 1,
+          }),
         );
         const logo = findTechLogo(name);
         if (logo) {
-          parts.push(
-            drawTechLogo(
-              logo.icon,
-              centre - LOGO / 2,
-              tileY + 14,
-              LOGO,
-              `t${drawn++}`,
-              colors.text,
-            ),
-          );
+          parts.push(logoOnTile(ctx, logo.icon, centre, tileY, drawn++));
           const label = clean(logo.label);
           parts.push(
             text(centre, tileY + 88, label, {
