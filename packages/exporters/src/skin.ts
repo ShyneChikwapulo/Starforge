@@ -160,7 +160,7 @@ export function createDefaultSkin(accent = '#3fb950'): Skin {
 /** A rectangle with generously rounded corners: larger panels get larger radii. */
 function glassRounded(x: number, y: number, w: number, h: number): string {
   const short = Math.min(w, h);
-  const r = Math.min(short / 2, short > 120 ? 22 : short > 40 ? 16 : 10);
+  const r = Math.min(short / 2, short <= 40 ? short / 2 : short > 120 ? 22 : 16);
   return (
     `M${x + r},${y} H${x + w - r} A${r},${r} 0 0 1 ${x + w},${y + r} V${y + h - r} ` +
     `A${r},${r} 0 0 1 ${x + w - r},${y + h} H${x + r} A${r},${r} 0 0 1 ${x},${y + h - r} ` +
