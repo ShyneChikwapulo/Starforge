@@ -2,6 +2,8 @@ import { getStreaks, mergeRate, type Metrics } from '@starforge/github-data';
 import { GlyphSet, drawText, escapeXml, measureCardText, type DrawTextStyle } from './card-text';
 import { chipStyle, edgeAttrs, resolveSkin, trackAttrs, type Skin, type SkinName } from './skin';
 import type { MotionMode } from './motion';
+import { chromeLayer } from './chrome';
+import { glassSurface } from './glass';
 
 /**
  * A neon HUD profile card as a self-contained SVG: yellow on black, chamfered panels, dashed
@@ -100,21 +102,30 @@ export function renderCardSvg(metrics: Metrics, options: CardOptions = {}): stri
     drawText(glyphs, x, y, content, { ...style, fill: style.fill ?? WHITE });
   const label: Style = { size: 11, fill: LABEL, spacing: 3 };
   const parts: string[] = [];
+  /** A panel: frosted on a glass skin, otherwise the markup given. */
+  const surface = (x: number, y: number, w: number, h: number, markup: string): string =>
+    skin.glass ? glassSurface(skin, x, y, w, h) : markup;
 
   // Background: a dark base, a yellow glow in the top-right corner and a faint grid.
-  parts.push(
-    `<rect width="${VIEW_WIDTH}" height="${VIEW_HEIGHT}" fill="${BG}"/>`,
-    ...(glow ? [`<rect width="${VIEW_WIDTH}" height="${VIEW_HEIGHT}" fill="url(#bgGlow)"/>`] : []),
-    ...(ornaments
-      ? [`<rect width="${VIEW_WIDTH}" height="${VIEW_HEIGHT}" fill="url(#grid)"/>`]
-      : []),
-    `<path d="${panel(10, 10, 780, 480, { tl: 30, br: 30 })}" fill="none" ${edge(0.55)} stroke-width="1.2"/>`,
-    ...(ornaments
-      ? [
-          `<rect class="pulse" x="44" y="8" width="170" height="5" fill="${YELLOW}" filter="url(#glow)"/>`,
-        ]
-      : []),
-  );
+  if (skin.glass) {
+    parts.push(chromeLayer(VIEW_WIDTH, VIEW_HEIGHT, 'none', skin));
+  } else {
+    parts.push(
+      `<rect width="${VIEW_WIDTH}" height="${VIEW_HEIGHT}" fill="${BG}"/>`,
+      ...(glow
+        ? [`<rect width="${VIEW_WIDTH}" height="${VIEW_HEIGHT}" fill="url(#bgGlow)"/>`]
+        : []),
+      ...(ornaments
+        ? [`<rect width="${VIEW_WIDTH}" height="${VIEW_HEIGHT}" fill="url(#grid)"/>`]
+        : []),
+      `<path d="${panel(10, 10, 780, 480, { tl: 30, br: 30 })}" fill="none" ${edge(0.55)} stroke-width="1.2"/>`,
+      ...(ornaments
+        ? [
+            `<rect class="pulse" x="44" y="8" width="170" height="5" fill="${YELLOW}" filter="url(#glow)"/>`,
+          ]
+        : []),
+    );
+  }
 
   // Header: three chips along the right, and the name in the space they leave.
   const chips = [
@@ -163,7 +174,7 @@ export function renderCardSvg(metrics: Metrics, options: CardOptions = {}): stri
     const percent = language.share * 100;
     parts.push(
       `<g class="lang-row">`,
-      `<rect x="34" y="${y}" width="206" height="42" fill="${ROW}"/>`,
+      surface(34, y, 206, 42, `<rect x="34" y="${y}" width="206" height="42" fill="${ROW}"/>`),
       ...(ornaments
         ? [
             `<rect x="237" y="${y}" width="3" height="42" fill="${i === 0 ? YELLOW : MUTED}" fill-opacity="${i === 0 ? 1 : 0.4}"/>`,
@@ -188,7 +199,13 @@ export function renderCardSvg(metrics: Metrics, options: CardOptions = {}): stri
 
   // Main panel: four headline numbers.
   parts.push(
-    `<path d="${panel(262, 140, 296, 282, { tl: 36, br: 24 })}" fill="${PANEL}" ${edge(0.5)}/>`,
+    surface(
+      262,
+      140,
+      296,
+      282,
+      `<path d="${panel(262, 140, 296, 282, { tl: 36, br: 24 })}" fill="${PANEL}" ${edge(0.5)}/>`,
+    ),
     ...(ornaments ? [`<polygon points="262,176 298,140 262,140" fill="${YELLOW}"/>`] : []),
     ...(ornaments
       ? [
@@ -231,7 +248,13 @@ export function renderCardSvg(metrics: Metrics, options: CardOptions = {}): stri
   // Gauge: the merge rate.
   const offset = circumference * (1 - (rate ?? 0));
   parts.push(
-    `<path d="${panel(578, 140, 192, 140, { tr: 20 })}" fill="${PANEL}" ${edge(0.5)}/>`,
+    surface(
+      578,
+      140,
+      192,
+      140,
+      `<path d="${panel(578, 140, 192, 140, { tr: 20 })}" fill="${PANEL}" ${edge(0.5)}/>`,
+    ),
     text(594, 162, 'MERGE RATE', label),
     ...(ornaments
       ? [
@@ -257,7 +280,13 @@ export function renderCardSvg(metrics: Metrics, options: CardOptions = {}): stri
   const peak = Math.max(1, ...recent.map((day) => day.count));
   const streak = String(streaks.current);
   parts.push(
-    `<path d="${panel(578, 292, 192, 130, { bl: 20 })}" fill="${PANEL}" ${edge(0.5)}/>`,
+    surface(
+      578,
+      292,
+      192,
+      130,
+      `<path d="${panel(578, 292, 192, 130, { bl: 20 })}" fill="${PANEL}" ${edge(0.5)}/>`,
+    ),
     text(594, 314, 'CURRENT STREAK', label),
     text(594, 352, streak, { size: 36 }),
     text(594 + measureCardText(streak, 36) + 8, 352, plural(streaks.current, 'DAY', 'DAYS'), {
@@ -278,6 +307,9 @@ export function renderCardSvg(metrics: Metrics, options: CardOptions = {}): stri
     );
   });
 
+  // On glass the last two rows sit a little higher, clear of the rounded bottom edge.
+  if (skin.glass) parts.push('<g transform="translate(0 -6)">');
+
   // Bottom bar: the pinned project, or the most starred one.
   const pinned = metrics.highlights?.pinned[0];
   const best = metrics.repositories[0];
@@ -291,7 +323,13 @@ export function renderCardSvg(metrics: Metrics, options: CardOptions = {}): stri
       ? { tag: 'TOP PROJECT', name: best.name, stars: best.stars }
       : null;
   parts.push(
-    `<path d="${panel(34, 436, 736, 36, { bl: 14, tr: 14 })}" fill="${ROW}" ${edge(0.4)}/>`,
+    surface(
+      34,
+      436,
+      736,
+      36,
+      `<path d="${panel(34, 436, 736, 36, { bl: 14, tr: 14 })}" fill="${ROW}" ${edge(0.4)}/>`,
+    ),
   );
   if (project) {
     parts.push(
@@ -339,6 +377,8 @@ export function renderCardSvg(metrics: Metrics, options: CardOptions = {}): stri
       anchor: 'end',
     }),
   );
+
+  if (skin.glass) parts.push('</g>');
 
   const title =
     `GitHub profile card for ${user.login}: ` +

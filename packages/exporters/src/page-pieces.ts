@@ -1,6 +1,7 @@
 import type { Metrics } from '@starforge/github-data';
 import { GlyphSet, drawText, escapeXml, measureCardText } from './card-text';
 import { chromeLayer } from './chrome';
+import { glassSurface } from './glass';
 import type { MotionMode } from './motion';
 import { chipStyle, edgeAttrs, resolveSkin, type Skin, type SkinName } from './skin';
 
@@ -121,7 +122,9 @@ export function renderFooterSvg(metrics: Metrics, options: FooterOptions = {}): 
   }).join('');
   const parts = [
     chromeLayer(VIEW_WIDTH, height, 'bottom', skin, options.motion),
-    `<path d="${panel(PAD, 40, CONTENT, 64, { tl: 18, br: 18 })}" fill="${PANEL}" fill-opacity="0.85" ${edgeAttrs(skin, 0.4)} stroke-width="1.4"/>`,
+    skin.glass
+      ? glassSurface(skin, PAD, 40, CONTENT, 64)
+      : `<path d="${panel(PAD, 40, CONTENT, 64, { tl: 18, br: 18 })}" fill="${PANEL}" fill-opacity="0.85" ${edgeAttrs(skin, 0.4)} stroke-width="1.4"/>`,
     `<path d="${panel(PAD + 20, 56, chipWidth, 32, { tl: 9, br: 9 })}" fill="${chipTheme.fill}"${chipTheme.stroke ? ` stroke="${chipTheme.stroke}"` : ''}/>`,
     drawText(glyphs, PAD + 20 + chipWidth / 2, 78, brand, {
       size: 16,

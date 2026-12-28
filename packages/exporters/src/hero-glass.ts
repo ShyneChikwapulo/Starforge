@@ -168,7 +168,7 @@ export function renderGlassHeroSvg(metrics: Metrics, options: GlassHeroOptions):
       .join('')
       .toUpperCase();
     parts.push(
-      glassSurface(skin, centre - 130, 130, 260, 260),
+      `<circle cx="${centre}" cy="260" r="130" fill="#ffffff" fill-opacity="${skin.light ? 0.55 : 0.07}" stroke="url(#glassBorder)"/>`,
       draw(centre, 292, initials, { size: 96, fill: title, anchor: 'middle' }),
     );
   }
