@@ -415,6 +415,16 @@ publish renders of it. Nothing from your model is stored in Starforge.
 As with the profile card, the text is drawn as vector outlines, the animation is plain CSS, and a
 viewer that prefers reduced motion sees the card still.
 
+### Glass hero
+
+With `"skin": "glass"` the hero is an identity card: your name, top three languages, a sentence built
+from your data and a portrait. Point `heroImage` at a PNG, JPEG or WebP in your repository; a
+cut-out with a transparent background looks best, and without one your initials are drawn.
+`heroText` replaces the sentence with your own words. Note that a portrait committed to a public
+repository is public.
+
+<img src="https://raw.githubusercontent.com/ShyneChikwapulo/Starforge/examples/hero-glass.svg" alt="The glass hero card built from sample GitHub activity, with initials in place of a portrait" width="100%" />
+
 ## Preset cards
 
 Any preset can be wrapped in a neon HUD card: a title bar with your headline numbers, the animation

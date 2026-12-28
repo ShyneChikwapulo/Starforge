@@ -15,6 +15,7 @@ import { generate } from '../packages/cli/src/generate';
 import {
   renderCardSvg,
   renderFooterSvg,
+  renderHeroSvg,
   renderInfoCardSvg,
   renderPresetCardSvg,
   renderSectionSvg,
@@ -129,6 +130,7 @@ async function main(): Promise<void> {
     ['overview-card.svg', renderInfoCardSvg(metrics, { card: 'overview' })],
     ['page-divider.svg', renderSectionSvg('Presets', { subtitle: 'Four ways to see one year' })],
     ['page-footer.svg', renderFooterSvg(metrics)],
+    ['hero-glass.svg', renderHeroSvg(metrics, { skin: 'glass' })],
   ];
   for (const [name, svg] of pieces) {
     await writeFile(join(ROOT, OUTPUT_DIR, name), svg);
