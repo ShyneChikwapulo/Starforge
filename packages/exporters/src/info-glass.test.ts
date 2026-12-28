@@ -48,7 +48,7 @@ describe('the logos on the tech card', () => {
 
   it('sit on a pearl plate in dark glass, so a brand colour like the glass still reads', () => {
     expect(tech(GLASS)).toContain(pearl);
-    expect(tech(GLASS)).toContain('#1b1f3b');
+    expect(tech(GLASS)).toContain('#0d2420');
   });
 
   it('need no plate in light glass or in cyberpunk', () => {

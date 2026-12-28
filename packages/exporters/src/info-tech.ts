@@ -49,7 +49,7 @@ function fit(label: string, max: number, size: number): number {
 }
 
 /** The ink for one-colour logos on a pearl plate: dark indigo, the glass skin's own text colour. */
-const PLATE_INK = '#1b1f3b';
+const PLATE_INK = '#0d2420';
 
 /**
  * A logo on its tile. In dark glass the logo sits on a pearl plate, like an app icon on a widget,
