@@ -31,6 +31,7 @@ import { collectMetrics, createGraphQLClient, type Metrics } from '@starforge/gi
 import { getPreset } from '@starforge/presets';
 import { presetIds, type StarforgeConfig } from './config';
 import { loadHeroCharacter } from './hero-character';
+import { quoteForDay } from './quotes';
 import { HERO_IMAGE_WARN_BYTES, loadHeroImage } from './hero-image';
 import { resolveLooks, type ThemeName } from './looks';
 
@@ -343,7 +344,16 @@ export async function generate(options: GenerateOptions): Promise<GenerateResult
       );
     }
   }
-  const quote = config.quote ? quoteOf(config.quote) : undefined;
+  const chosen =
+    config.quotes !== undefined && config.infoCards?.includes('quote')
+      ? await quoteForDay(
+          typeof config.quotes === 'string'
+            ? resolve(options.cwd ?? process.cwd(), config.quotes)
+            : config.quotes,
+          metrics.generatedAt,
+        )
+      : config.quote;
+  const quote = chosen ? quoteOf(chosen) : undefined;
   if (quote && config.infoCards?.includes('quote')) {
     const lost = undrawableCharacters(`${quote.text} ${quote.author ?? ''} ${quote.source ?? ''}`);
     if (lost.length > 0) {

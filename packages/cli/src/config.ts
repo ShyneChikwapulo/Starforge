@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { PRESET_IDS } from '@starforge/presets';
 import { INFO_CARD_IDS, MOTION_MODES, SKIN_NAMES, accentProblem } from '@starforge/exporters';
 import { z } from 'zod';
+import { QuoteList } from './quotes';
 
 export const ConfigSchema = z
   .strictObject({
@@ -108,6 +109,11 @@ export const ConfigSchema = z
      * drawn in mixed case; typographic quotes become plain ones, accents are dropped, and
      * characters the card font has no glyph for are left out, with a warning.
      */
+    /**
+     * A list for the "quote" card, one entry a day: the entries, or the path of a JSON file
+     * holding them. Takes the place of "quote".
+     */
+    quotes: z.union([z.string().min(1), QuoteList]).optional(),
     quote: z
       .union([
         z.string().min(1).max(400),
@@ -174,10 +180,14 @@ export const ConfigSchema = z
       path: ['infoCards'],
     },
   )
-  .refine((config) => !config.infoCards?.includes('quote') || config.quote !== undefined, {
-    message: 'the "quote" card shows your quote, so it needs "quote"',
-    path: ['quote'],
-  })
+  .refine(
+    (config) =>
+      !config.infoCards?.includes('quote') || (config.quote ?? config.quotes) !== undefined,
+    {
+      message: 'the "quote" card shows your quote, so it needs "quote" or "quotes"',
+      path: ['quote'],
+    },
+  )
   .refine((config) => !config.infoCards?.includes('links') || config.links !== undefined, {
     message: 'the "links" card shows your links, so it needs "links"',
     path: ['links'],
