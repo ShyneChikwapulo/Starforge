@@ -148,7 +148,8 @@ function glassChrome(width: number, height: number, skin: Skin): string {
 ${defs.join('\n')}
 </defs>
 <rect x="${m}" y="${m}" width="${w}" height="${h}" rx="28" fill="url(#glassWall)" filter="url(#glassShadow)"/>
-<g clip-path="url(#glassClip)">${circles.join('')}<rect x="${m}" y="${m}" width="${w}" height="${h}" fill="url(#glassDots)" mask="url(#glassDotMask)"/></g>
+<g clip-path="url(#glassClip)">${circles.join('')}</g>
+<rect x="${m}" y="${m}" width="${w}" height="${h}" fill="url(#glassDots)" mask="url(#glassDotMask)"/>
 <rect x="${m}" y="${m}" width="${w}" height="${h}" rx="28" fill="none" stroke="#ffffff" stroke-opacity="${light ? 0.8 : 0.14}"/>`;
 }
 
