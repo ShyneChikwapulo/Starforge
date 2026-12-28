@@ -12,12 +12,12 @@ import {
 } from './skin';
 
 /**
- * The brightest a frosted dark panel gets: the violet glow under a little white. Text has to read
+ * The brightest a frosted dark panel gets: the green glow under a little white. Text has to read
  * there, not only on the average panel.
  */
-const DARK_PANEL = '#4c4590';
+const DARK_PANEL = '#2f5f53';
 /** A frosted light panel: the pastel wallpaper with white over it. */
-const LIGHT_PANEL = '#eef0ff';
+const LIGHT_PANEL = '#effaf7';
 
 describe('the glass skin', () => {
   it('is a named skin and marks itself as glass', () => {
@@ -82,7 +82,8 @@ describe('the glass chrome', () => {
     expect(svg).toContain('id="glassWall"');
     expect(svg).toContain('id="glassShadow"');
     expect(svg).toContain('id="glassClip"');
-    expect(svg.match(/<circle/g)).toHaveLength(3);
+    expect(svg.match(/<circle/g)).toHaveLength(4);
+    expect(svg).toContain('id="glassDots"');
     expect(svg).toContain('x="16" y="16" width="1168" height="368"');
   });
 
@@ -96,8 +97,8 @@ describe('the glass chrome', () => {
     const dark = chromeLayer(1200, 400, 'none', GLASS);
     const light = chromeLayer(1200, 400, 'none', withLight(GLASS));
     expect(light).not.toBe(dark);
-    expect(light).toContain('#e9edff');
-    expect(dark).not.toContain('#e9edff');
+    expect(light).toContain('#eef8f5');
+    expect(dark).not.toContain('#eef8f5');
   });
 
   it('defines the gradients that a glass surface uses', () => {

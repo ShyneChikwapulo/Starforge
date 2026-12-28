@@ -3,6 +3,7 @@ import { GlyphSet, drawText, escapeXml, measureCardText, type DrawTextStyle } fr
 import { fit, formatNumber, plural } from './hud';
 import { chipStyle, edgeAttrs, resolveSkin, trackAttrs, type Skin, type SkinName } from './skin';
 import { chromeLayer, type Cap } from './chrome';
+import { renderGlassHeroSvg } from './hero-glass';
 import { DISPLAY_FONT } from './display-font-data';
 import type { MotionMode } from './motion';
 
@@ -59,6 +60,10 @@ export interface HeroOptions {
    * anything in it moves, so lively pieces are costly; see the README.
    */
   motion?: MotionMode;
+  /** A data URI of a portrait. Only the glass hero draws it. */
+  portrait?: string;
+  /** The user's own sentence. Only the glass hero draws it. */
+  text?: string;
 }
 
 type Style = Omit<DrawTextStyle, 'fill'> & { fill?: string };
@@ -199,6 +204,10 @@ export function renderHeroSvg(metrics: Metrics, options: HeroOptions = {}): stri
   const width = options.width ?? VIEW_WIDTH;
   const height = Math.round((width * VIEW_HEIGHT) / VIEW_WIDTH);
   const skin = resolveSkin(options.skin);
+  if (skin.glass) {
+    const { portrait, text } = options;
+    return renderGlassHeroSvg(metrics, { width, skin, portrait, text });
+  }
   const {
     accent: YELLOW,
     accent2: CYAN,

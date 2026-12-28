@@ -31,6 +31,7 @@ import { collectMetrics, createGraphQLClient, type Metrics } from '@starforge/gi
 import { getPreset } from '@starforge/presets';
 import { presetIds, type StarforgeConfig } from './config';
 import { loadHeroCharacter } from './hero-character';
+import { HERO_IMAGE_WARN_BYTES, loadHeroImage } from './hero-image';
 import { resolveLooks, type ThemeName } from './looks';
 
 export interface GenerateOptions {
@@ -289,11 +290,25 @@ export async function generate(options: GenerateOptions): Promise<GenerateResult
     await writePiece(cardPath, (skin) => renderCardSvg(metrics, { skin, motion: config.motion }));
   }
 
+  const warnings: string[] = [];
   let heroPath: string | undefined;
   if (config.hero) {
     const character = config.heroCharacter
       ? await loadHeroCharacter(resolve(options.cwd ?? process.cwd(), config.heroCharacter))
       : undefined;
+    const glass = resolveSkin(baseSkinOf(config)).glass === true;
+    if (!glass && (config.heroImage || config.heroText)) {
+      warnings.push('heroImage and heroText are drawn by the glass skin only.');
+    }
+    const image =
+      glass && config.heroImage
+        ? await loadHeroImage(resolve(options.cwd ?? process.cwd(), config.heroImage))
+        : undefined;
+    if (image && image.bytes > HERO_IMAGE_WARN_BYTES) {
+      warnings.push(
+        `heroImage is ${Math.round(image.bytes / 1024)} KB: a smaller picture will load faster.`,
+      );
+    }
     heroPath = join(directory, 'hero.svg');
     await writePiece(heroPath, (skin) =>
       renderHeroSvg(metrics, {
@@ -301,11 +316,12 @@ export async function generate(options: GenerateOptions): Promise<GenerateResult
         stack: config.page ? 'top' : undefined,
         skin,
         motion: config.motion,
+        portrait: image?.href,
+        text: config.heroText,
       }),
     );
   }
 
-  const warnings: string[] = [];
   const techStack = config.techStack ? techGroups(config.techStack) : undefined;
   if (techStack && config.infoCards?.includes('tech')) {
     const unknown = unknownTechNames(techStack);

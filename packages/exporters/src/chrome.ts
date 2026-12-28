@@ -112,18 +112,18 @@ function glassChrome(width: number, height: number, skin: Skin): string {
   const w = width - 2 * m;
   const h = height - 2 * m;
   const [c0, c1, c2] = light
-    ? ['#e9edff', '#f4e9ff', '#e4f3ff']
-    : ['#141a40', '#2a1f60', '#17305f'];
+    ? ['#eef8f5', '#e8f6f2', '#dcf3ec']
+    : ['#0b1815', '#0c1e1a', '#0f2a24'];
   const glows: [string, number, number, number][] = light
     ? [
-        ['#a78bfa', 0.5, 0.12, 0.05],
-        ['#67e8f9', 0.45, 0.9, 0.25],
-        ['#f9a8d4', 0.5, 0.6, 1.05],
+        ['#5eead4', 0.25, 0.12, 0.05],
+        ['#a7f3d0', 0.35, 0.9, 0.25],
+        ['#6ee7b7', 0.3, 0.6, 1.05],
       ]
     : [
-        ['#7c5cff', 0.36, 0.12, 0.05],
-        ['#22d3ee', 0.26, 0.9, 0.25],
-        ['#f472b6', 0.3, 0.6, 1.05],
+        ['#2dd4bf', 0.12, 0.12, 0.05],
+        ['#34d399', 0.08, 0.9, 0.25],
+        ['#10b981', 0.2, 0.6, 1.05],
       ];
   const reach = Math.max(w, h) * 0.45;
   const defs = [
@@ -133,9 +133,12 @@ function glassChrome(width: number, height: number, skin: Skin): string {
         `<radialGradient id="glassGlow${i}"><stop offset="0" stop-color="${colour}" stop-opacity="${opacity}"/><stop offset="1" stop-color="${colour}" stop-opacity="0"/></radialGradient>`,
     ),
     `<clipPath id="glassClip"><rect x="${m}" y="${m}" width="${w}" height="${h}" rx="28"/></clipPath>`,
-    `<filter id="glassShadow" x="-5%" y="-10%" width="110%" height="125%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="${light ? '#3b3f8f' : '#000000'}" flood-opacity="${light ? 0.18 : 0.45}"/></filter>`,
+    `<filter id="glassShadow" x="-5%" y="-10%" width="110%" height="125%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="${light ? '#134e41' : '#000000'}" flood-opacity="${light ? 0.18 : 0.45}"/></filter>`,
     `<linearGradient id="glassShine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="${light ? 0.75 : 0.16}"/><stop offset="1" stop-color="#ffffff" stop-opacity="${light ? 0.15 : 0.02}"/></linearGradient>`,
-    `<linearGradient id="glassBorder" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="${light ? 1 : 0.55}"/><stop offset="0.5" stop-color="${light ? '#8c96e8' : '#ffffff'}" stop-opacity="${light ? 0.35 : 0.08}"/><stop offset="1" stop-color="#ffffff" stop-opacity="${light ? 0.9 : 0.28}"/></linearGradient>`,
+    `<linearGradient id="glassBorder" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="${light ? 1 : 0.55}"/><stop offset="0.5" stop-color="${light ? '#7ccbb8' : '#ffffff'}" stop-opacity="${light ? 0.35 : 0.08}"/><stop offset="1" stop-color="#ffffff" stop-opacity="${light ? 0.9 : 0.28}"/></linearGradient>`,
+    `<pattern id="glassDots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1.1" fill="${light ? '#0f766e' : '#ffffff'}" fill-opacity="${light ? 0.3 : 0.28}"/></pattern>`,
+    `<radialGradient id="glassDotFade"><stop offset="0.2" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`,
+    `<mask id="glassDotMask" maskUnits="userSpaceOnUse" x="${m}" y="${m}" width="${w}" height="${h}"><rect x="${m}" y="${m}" width="${w}" height="${h}" fill="url(#glassDotFade)"/></mask>`,
   ];
   const circles = glows.map(
     ([, , fx, fy], i) =>
@@ -146,6 +149,7 @@ ${defs.join('\n')}
 </defs>
 <rect x="${m}" y="${m}" width="${w}" height="${h}" rx="28" fill="url(#glassWall)" filter="url(#glassShadow)"/>
 <g clip-path="url(#glassClip)">${circles.join('')}</g>
+<rect x="${m}" y="${m}" width="${w}" height="${h}" fill="url(#glassDots)" mask="url(#glassDotMask)"/>
 <rect x="${m}" y="${m}" width="${w}" height="${h}" rx="28" fill="none" stroke="#ffffff" stroke-opacity="${light ? 0.8 : 0.14}"/>`;
 }
 

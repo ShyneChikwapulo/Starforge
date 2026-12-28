@@ -40,6 +40,10 @@ export const ConfigSchema = z
      * has no character.
      */
     heroCharacter: z.string().min(1).optional(),
+    /** A portrait (PNG, JPEG or WebP), relative to the working directory. Glass skin only. */
+    heroImage: z.string().min(1).optional(),
+    /** Your own sentence for the hero, in place of the one built from data. Glass skin only. */
+    heroText: z.string().min(1).max(220).optional(),
     /** Also write <preset>-card.svg: the animation inside a neon HUD card with its legend. */
     presetCard: z.boolean().default(false),
     /**

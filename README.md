@@ -310,6 +310,8 @@ All keys except `username` are optional.
 | `background`      | navy for a plain `dark` run, `"github"` otherwise | `"github"`, `"transparent"`, or a page colour such as `"#0d1117"` (see [Light and dark pages](#light-and-dark-pages))                                                                                                              |
 | `hero`            | `false`                                           | Also write `hero.svg`, a large neon HUD banner and profile card (see [Hero card](#hero-card))                                                                                                                                      |
 | `heroCharacter`   | none                                              | A folder with `sprite.webp` and `meta.json`: the hero card's animated character                                                                                                                                                    |
+| `heroImage`       | none                                              | Glass skin: a PNG, JPEG or WebP portrait for the hero                                                                                                                                                                              |
+| `heroText`        | none                                              | Glass skin: your own hero sentence, up to 220 characters                                                                                                                                                                           |
 | `presetCard`      | `false`                                           | Also write `<preset>-card.svg`, the animation inside a neon HUD card (see [Preset cards](#preset-cards))                                                                                                                           |
 | `page`            | `false`                                           | Draw the hero and preset cards as pieces of one stacked page, and also write `footer.svg` (see [Page theme](#page-theme))                                                                                                          |
 | `divider`         | none                                              | With `page`: also write `divider.svg`, a section heading with this title                                                                                                                                                           |
@@ -412,6 +414,16 @@ publish renders of it. Nothing from your model is stored in Starforge.
 
 As with the profile card, the text is drawn as vector outlines, the animation is plain CSS, and a
 viewer that prefers reduced motion sees the card still.
+
+### Glass hero
+
+With `"skin": "glass"` the hero is an identity card: your name, top three languages, a sentence built
+from your data and a portrait. Point `heroImage` at a PNG, JPEG or WebP in your repository; a
+cut-out with a transparent background looks best, and without one your initials are drawn.
+`heroText` replaces the sentence with your own words. Note that a portrait committed to a public
+repository is public.
+
+<img src="https://raw.githubusercontent.com/ShyneChikwapulo/Starforge/examples/hero-glass.svg" alt="The glass hero card built from sample GitHub activity, with initials in place of a portrait" width="100%" />
 
 ## Preset cards
 
