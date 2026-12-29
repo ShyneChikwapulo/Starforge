@@ -65,6 +65,11 @@ async function main(): Promise<void> {
     renderCardSvg(metrics, { skin: 'default' }),
   );
   files.push('card-default.svg');
+  await writeFile(
+    join(ROOT, OUTPUT_DIR, 'card-glass.svg'),
+    renderCardSvg(metrics, { skin: 'glass' }),
+  );
+  files.push('card-glass.svg');
 
   // The preset cards wrap each animation, and the page pieces show how they stack.
   const frameSize = (id: string): { width: number; height: number } => {
