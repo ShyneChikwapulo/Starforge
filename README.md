@@ -105,6 +105,12 @@ The fastest way is the [starforge-template](https://github.com/ShyneChikwapulo/s
 The template's [`SETUP.md`](https://github.com/ShyneChikwapulo/starforge-template/blob/main/SETUP.md) covers private contributions, other
 presets and your own character.
 
+For a calmer look there is also
+[starforge-glass-template](https://github.com/ShyneChikwapulo/starforge-glass-template): green
+frosted glass in light and dark, an identity card with your portrait or initials, and a quote that
+changes daily. [Create a repository from it](https://github.com/new?template_name=starforge-glass-template&template_owner=ShyneChikwapulo)
+and follow the same two steps.
+
 ### Or set it up yourself
 
 1. In your profile repository (`<you>/<you>`), add `starforge.config.json`. Pick any preset from
@@ -316,7 +322,7 @@ All keys except `username` are optional.
 | `page`            | `false`                                           | Draw the hero and preset cards as pieces of one stacked page, and also write `footer.svg` (see [Page theme](#page-theme))                                                                                                          |
 | `divider`         | none                                              | With `page`: also write `divider.svg`, a section heading with this title                                                                                                                                                           |
 | `presets`         | none                                              | Several presets in one run, such as `["galaxy", "tree"]`; takes the place of `preset` (see [Several presets](#several-presets))                                                                                                    |
-| `skin`            | `"cyberpunk"`                                     | The look of every card: `"cyberpunk"` or `"default"` (see [Skins](#skins))                                                                                                                                                         |
+| `skin`            | `"cyberpunk"`                                     | The look of every card: `"cyberpunk"`, `"default"` or `"glass"` (see [Skins](#skins))                                                                                                                                              |
 | `skinAccent`      | none                                              | The accent colour of the `"default"` skin, as `"#rrggbb"` or `"#rgb"`; the other skins keep their own colours (see [Skins](#skins))                                                                                                |
 | `motion`          | `"full"`                                          | How much the cards move: `"full"`, `"calm"` or `"still"` (see [Motion](#motion))                                                                                                                                                   |
 | `blend`           | `false`                                           | Draw with no ground, border, rails or frame, so the cards melt into any README; with `theme` `"both"` also write `-light` twins (see [Blend](#blend))                                                                              |
@@ -748,15 +754,20 @@ Commit the README together with your metrics snapshot, as the
 
 ## Skins
 
-Every card can be drawn in one of two looks, chosen with `skin`:
+Every card can be drawn in one of three looks, chosen with `skin`:
 
 - `cyberpunk` (the default): yellow on black, cut corners, a glow, pulsing bars and, on the hero, a
   jagged display font for your name.
 - `default`: GitHub's own dark colours, rounded corners and flat borders, with no glow, no
   decoration and no motion but the dial's sweep. A calmer choice for a work profile.
+- `glass`: deep green wallpaper, aqua accents, frosted panels and a faint dot grid, with a pale
+  light version. Its hero is an [identity card](#glass-hero). Set `"theme": "both"` with
+  `"blend": true` to draw both versions, as the
+  [glass template](https://github.com/ShyneChikwapulo/starforge-glass-template) does.
 
 <img src="https://raw.githubusercontent.com/ShyneChikwapulo/Starforge/examples/card.svg" alt="The profile card in the cyberpunk skin" width="49%" />
 <img src="https://raw.githubusercontent.com/ShyneChikwapulo/Starforge/examples/card-default.svg" alt="The profile card in the default skin" width="49%" />
+<img src="https://raw.githubusercontent.com/ShyneChikwapulo/Starforge/examples/card-glass.svg" alt="The profile card in the glass skin" width="49%" />
 
 ```json
 { "username": "your-github-login", "skin": "default", "hero": true, "presetCard": true }
